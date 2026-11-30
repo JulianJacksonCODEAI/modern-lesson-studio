@@ -4,6 +4,12 @@ All notable changes to Lesson Studio. Versions follow [Semantic Versioning](http
 
 Release steps: bump `manifest.json`, update the privacy page (`docs/privacy/index.md`: its "Last updated … (version X.Y.Z)" line, plus its text if what Lesson Studio reads, stores or sends changed; the build fails if the version doesn't match), add a section here, merge the pull request, then tag the merge commit `vX.Y.Z`.
 
+## [1.9.1] - 2026-11-29
+
+### Changed
+- Firefox: the add-on no longer says it works on Firefox for Android, which has no sidebar.
+- Store listing: five 1280×800 screenshots from a made-up sample lesson (`docs/images/store/`, made by `scripts/store-shots/capture.mjs`), Firefox listing text, reviewer note and steps in `FIREFOXSTORE.md`, and a product page with the screenshots on the GitHub Pages site. The preview server's `--sample` option serves the sample lesson and the screenshot frames.
+
 ## [1.9.0] - 2026-11-26
 
 ### Changed

@@ -21,9 +21,9 @@ test('Firefox manifest swaps the side panel and service worker for a sidebar and
     'data_collection_permissions needs Firefox 140'
   );
   assert.equal(
-    f.browser_specific_settings.gecko_android.strict_min_version,
-    '142.0',
-    'and Firefox for Android 142'
+    f.browser_specific_settings.gecko_android,
+    undefined,
+    'not offered for Firefox for Android, which has no sidebar'
   );
   assert.deepEqual(f.host_permissions, manifest.host_permissions);
   assert.equal(

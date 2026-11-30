@@ -45,17 +45,12 @@ English
 | Asset | Size | Status | File |
 |-------|------|--------|------|
 | Store icon | 128×128 PNG | ✅ Ready | `icons/icon-128.png` |
-| Screenshot 1 | 1280×800 | ⬜ Not made | `screenshots/screenshot-1.png` |
-| Screenshot 2 | 1280×800 | ⬜ Not made | `screenshots/screenshot-2.png` |
-| Screenshot 3 | 1280×800 | ⬜ Not made | `screenshots/screenshot-3.png` |
+| Screenshots 1–5 | 1280×800 | ✅ Ready | `docs/images/store/01-import.png` … `05-report.png` |
 | Small promo tile | 440×280 | ⬜ Not made (optional) | `promo/tile-small.png` |
 | Marquee promo tile | 1400×560 | ⬜ Not made (optional) | `promo/tile-marquee.png` |
 
-### Screenshots to take
-Use sandbox lesson 11 and a test deck, with no student data or real names in view.
-1. **Import:** the side panel next to an open Slides deck, with the deck and Notion page imported.
-2. **Check:** the read-only lesson view, showing a section with its timing, a callout and a Report button.
-3. **Save:** the "What will change" list with the approval box, next to the Level Builder editor.
+### Screenshots
+The same five shots as the Firefox listing, made from a made-up sample lesson by `scripts/store-shots/capture.mjs`. Captions are in `FIREFOXSTORE.md` ("Media: screenshots"). The Chrome Web Store takes up to five.
 
 ## Permissions justification
 
