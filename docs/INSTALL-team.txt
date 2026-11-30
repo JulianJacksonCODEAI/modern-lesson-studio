@@ -20,14 +20,17 @@ Microsoft Edge, Brave, Arc and Opera work the same way. Use their extensions pag
 instead (Edge: edge://extensions) and turn on Developer mode there.
 
 FIREFOX
-Use the Firefox file (lesson-studio-team-firefox-....xpi) from the same folder.
-Open it in Firefox and click Add. The first time you open Lesson Studio, click
-"Allow access" so it can read Slides, Notion and Level Builder. In Firefox,
-Lesson Studio opens in the sidebar.
+You don't need this zip. Install Lesson Studio from the Firefox Add-ons store:
+https://addons.mozilla.org/en-US/firefox/addon/lesson-studio/
+Click "Add to Firefox". Firefox keeps it up to date for you. The first time you
+open Lesson Studio, click "Allow access" so it can read Slides, Notion and
+Level Builder. In Firefox, Lesson Studio opens in the sidebar.
 
 USE IT
-1. Import: open the lesson's Slides deck and click "Import the open Slides deck".
-   Then open its Notion page and click "Import the open Notion page".
+1. Import: paste the lesson's Slides deck link into "Deck link" and click
+   "Import". If the deck is already open in a tab in the same window, Lesson
+   Studio fills in the link for you. Do the same with the Notion page link
+   (optional), then click "Check the lesson".
 2. Check: read what will go into Level Builder. You can't edit here. If something
    is wrong, click "Report" on that item.
 3. Save: open YOUR lesson in Level Builder, tick "This is my lesson", click

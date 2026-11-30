@@ -4,6 +4,11 @@ All notable changes to Lesson Studio. Versions follow [Semantic Versioning](http
 
 Release steps: bump `manifest.json`, update the privacy page (`docs/privacy/index.md`: its "Last updated … (version X.Y.Z)" line, plus its text if what Lesson Studio reads, stores or sends changed; the build fails if the version doesn't match), add a section here, merge the pull request, then tag the merge commit `vX.Y.Z`.
 
+## [Unreleased]
+
+### Changed
+- Install guide in the team zip (`docs/INSTALL-team.txt`): Firefox users install from the [Firefox Add-ons store](https://addons.mozilla.org/en-US/firefox/addon/lesson-studio/) instead of a file in the zip, and the Import step describes the link fields from 1.9.0 (paste a link or let Lesson Studio fill it in from an open tab) instead of the old "Import the open …" buttons. No code changes.
+
 ## [1.9.1] - 2026-11-29
 
 ### Changed
