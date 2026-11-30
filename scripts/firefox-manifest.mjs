@@ -23,9 +23,10 @@ export function firefoxManifest(m, {edition}) {
     gecko: {
       id: FIREFOX_IDS[edition],
       strict_min_version: '140.0',
+      // 140: the first version that supports data_collection_permissions.
       data_collection_permissions: {required: ['websiteContent']},
     },
-    gecko_android: {strict_min_version: '142.0'},
-  }; // the first versions that support data_collection_permissions
+    // No gecko_android: Firefox for Android has no sidebar, so the add-on can't run there.
+  };
   return f;
 }

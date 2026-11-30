@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lesson Studio store screenshot</title>
+    <!--
+      1280×800 store screenshot: a caption on the left and the real side panel (team build, sample lesson) on the
+      right. ?shot=import|check|save|review|report picks the caption and the panel state. Served by
+      `node scripts/preview-server.mjs team 5178 --sample` at /__store/frame.html. The save and review states can't
+      be reached without a real Level Builder tab, so they are filled in with the panel's own markup and wording.
+    -->
+    <style>
+      :root {
+        --bg: #f7f8fa;
+        --tint: #eceefb;
+        --text: #16202c;
+        --muted: #4a5566;
+        --primary: #3b47c4;
+        --border: #d5dbe3;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1280px;
+        height: 800px;
+        overflow: hidden;
+      }
+      body {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      .caption {
+        background: var(--tint);
+        padding: 64px 72px;
+        display: flex;
+        flex-direction: column;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+        font-size: 22px;
+      }
+      .brand img {
+        width: 40px;
+        height: 40px;
+      }
+      .copy {
+        margin-block: auto;
+        max-width: 620px;
+      }
+      .step {
+        display: inline-block;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 18px;
+      }
+      h1 {
+        font-size: 52px;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        margin: 0 0 22px;
+        text-wrap: balance;
+      }
+      p {
+        font-size: 23px;
+        line-height: 1.45;
+        color: var(--muted);
+        margin: 0;
+        max-width: 30ch;
+        text-wrap: pretty;
+      }
+      .foot {
+        font-size: 16px;
+        color: var(--muted);
+      }
+      iframe {
+        width: 400px;
+        height: 800px;
+        border: 0;
+        border-left: 1px solid var(--border);
+        box-shadow: -8px 0 24px rgb(22 32 44 / 0.08);
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="caption">
+      <div class="brand">
+        <img src="/icons/icon-128.png" alt="" /> Lesson Studio
+      </div>
+      <div class="copy">
+        <span class="step" id="step"></span>
+        <h1 id="headline"></h1>
+        <p id="sub"></p>
+      </div>
+      <div class="foot">
+        For Firefox and Chrome · Slides and Notion are only read, never changed
+      </div>
+    </section>
+    <iframe id="panel" title="Lesson Studio side panel"></iframe>
+    <script type="module" src="shots.mjs"></script>
+  </body>
+</html>

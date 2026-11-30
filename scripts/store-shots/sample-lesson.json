@@ -1,0 +1,75 @@
+{
+  "title": "Planning a School Garden",
+  "lessonNumber": 1,
+  "course": "Sample Course",
+  "sourceUrl": "https://docs.google.com/presentation/d/sample-garden-deck/edit",
+  "deckUrl": "https://docs.google.com/presentation/d/sample-garden-deck/edit",
+  "teacherOverview": "Students plan a small school garden. They decide what each bed needs, sort plants by sunlight and water, and compare their plans with a partner.",
+  "studentOverview": "Plan a garden bed that works for the plants you choose, then check your plan with a partner.",
+  "purpose": "Planning with clear rules before acting is a skill students use in every project.",
+  "preparation": "- Print one planning sheet per pair.\n- Review the plant cards before class.",
+  "objectives": [
+    "Sort plants into groups using sunlight and water needs.",
+    "Plan a garden bed that meets every plant's needs.",
+    "Explain one change you made after checking your plan with a partner."
+  ],
+  "vocabulary": [
+    { "word": "Criteria", "definition": "The rules you use to decide if something works." }
+  ],
+  "resources": [
+    {
+      "key": "garden_slides",
+      "name": "Planning a School Garden",
+      "type": "Slides",
+      "audience": "Teacher",
+      "url": "https://docs.google.com/presentation/d/sample-garden-deck/edit"
+    },
+    {
+      "key": "garden_sheet",
+      "name": "Garden Planning Sheet",
+      "type": "Activity Guide",
+      "audience": "Student",
+      "url": "https://docs.google.com/document/d/sample-garden-sheet/edit"
+    }
+  ],
+  "levelAssociations": {
+    "sample_slide_7": {
+      "title": "Plan Your Bed",
+      "levels": [
+        { "number": 1, "key": "sample-garden-plan-1" },
+        { "number": 2, "key": "sample-garden-plan-2" }
+      ]
+    }
+  },
+  "slides": [
+    { "id": "sample_slide_1", "number": 1, "notes": "" },
+    { "id": "sample_slide_2", "number": 2, "notes": "Warm Up (5 mins)" },
+    {
+      "id": "sample_slide_3",
+      "number": 3,
+      "notes": "Garden Questions (5 mins)\n\n🎯 Goal of this activity: Get students thinking about what plants need before they plan.\n\n💬 Discuss: If you planted a garden at school, what would it need to grow well?\n\n💡 Discussion Goal: Students name sunlight, water and space. Keep a list on the board for later."
+    },
+    { "id": "sample_slide_4", "number": 4, "notes": "Activity (30 mins)" },
+    {
+      "id": "sample_slide_5",
+      "number": 5,
+      "notes": "Sort the Plants (10 mins)\n\n🎯 Goal of this activity: Students group plants by what they need.\n\n☑️ Do This: Put students into pairs.\n\n📄 Distribute: Give each pair a planning sheet and a set of plant cards.\n\n🔁 Circulate: Ask pairs which rule they used to make each group."
+    },
+    {
+      "id": "sample_slide_6",
+      "number": 6,
+      "notes": "☑️ Do This: Have each pair share one plant that was hard to sort, and why."
+    },
+    {
+      "id": "sample_slide_7",
+      "number": 7,
+      "notes": "Plan Your Bed (20 mins)\n\n🎯 Goal of this activity: Students use their groups to plan one garden bed.\n\n☑️ Do This: Students draw their bed on the planning sheet, then trade with another pair.\n\n💻 Students open the planning levels to try their bed."
+    },
+    { "id": "sample_slide_8", "number": 8, "notes": "Wrap Up (5 mins)" },
+    {
+      "id": "sample_slide_9",
+      "number": 9,
+      "notes": "Share and Reflect (5 mins)\n\n💬 Discuss: What is one change you made after a partner checked your plan?"
+    }
+  ]
+}
