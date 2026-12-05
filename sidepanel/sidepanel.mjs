@@ -8,8 +8,13 @@ import {
   buildLesson,
 } from '../shared/sources.mjs';
 import {sourceLink, tabKey, bestTab} from '../shared/link-field.mjs';
-import {renderLesson, renderReview} from '../shared/lesson-view.mjs';
+import {
+  renderLesson,
+  renderReview,
+  slideFinder,
+} from '../shared/lesson-view.mjs';
 import {leftoverContent} from '../shared/leftover.mjs';
+import {sideBySide} from '../shared/side-by-side.mjs';
 import {
   buildReport,
   sendReport,
@@ -1178,6 +1183,21 @@ $('btn-prepare').addEventListener('click', e =>
 $('btn-prepare-no-obj').addEventListener('click', e =>
   runPrepare(e.currentTarget, {addObjectives: false})
 );
+$('btn-side-by-side').addEventListener('click', e =>
+  withBusy(e.currentTarget, 'Arranging windows…', async () => {
+    try {
+      await sideBySide({
+        deckUrl: imports.slides?.url,
+        lessonTabId: destTabId,
+        screen: window.screen,
+        api: chrome,
+      });
+      say('save-msg', '');
+    } catch (err) {
+      say('save-msg', 'Could not arrange the windows: ' + err.message, 'error');
+    }
+  })
+);
 $('approve').addEventListener('change', refresh);
 $('btn-save').addEventListener('click', e =>
   withBusy(e.currentTarget, 'Saving and checking…', async () => {
@@ -1355,6 +1375,7 @@ function renderSession() {
       protectedLesson: SANDBOX_LESSONS[destination?.id]?.protected,
       leftover: leftoverContent(st.pkg?.lesson, job.review.baseline),
       kept: st.frontMatterKept || [],
+      slideAt: slideFinder(st.pkg?.lesson),
     });
   } else {
     $('review-out').replaceChildren();
@@ -1471,6 +1492,7 @@ function refresh() {
               : 'Prepare changes';
   }
   $('btn-save').disabled = busy || !$('approve').checked || !st?.job;
+  $('btn-side-by-side').disabled = busy || !imports.slides || !destTabId;
   $('dest-open').hidden = !!destination;
 
   // Say why a step's button is disabled instead of leaving it greyed out.
