@@ -108,6 +108,55 @@ export function keepSavedObjectives(
   };
 }
 
+// Lesson text fields: the draft's name for each, and Level Builder's saved name and label.
+export const FRONT_MATTER_FIELDS = [
+  ['teacherOverview', 'overview', 'Overview'],
+  ['studentOverview', 'studentOverview', 'Student Overview'],
+  ['purpose', 'purpose', 'Purpose'],
+  ['preparation', 'preparation', 'Preparation'],
+  [
+    'assessmentOpportunities',
+    'assessmentOpportunities',
+    'Assessment Opportunities',
+  ],
+];
+const blank = v => !String(v ?? '').trim();
+// A field the import leaves blank keeps Level Builder's text (tester feedback, 2026-12-04: a deck imported without
+// its Notion page erased the overviews and prep someone had typed in). Only fields with imported text can change.
+export function keepSavedFrontMatter(pkg, saved) {
+  const next = clone(pkg),
+    kept = [];
+  for (const [field, savedField, fieldLabel] of FRONT_MATTER_FIELDS) {
+    const current = saved?.[savedField];
+    if (blank(next.lesson.frontMatter[field]) && !blank(current)) {
+      kept.push(fieldLabel);
+      for (const part of [next.lesson, next.baseline]) {
+        if (part) {
+          part.frontMatter[field] = String(current);
+        }
+      }
+    }
+  }
+  return {pkg: next, kept};
+}
+
+// Level Builder's resource and vocabulary search returns 40 records at most. When a name fills the list (a generic
+// name like "Activity Guide"), Lesson Studio can't tell whether the record exists or pick it safely in the editor.
+// That item is noted in `crowded` and skipped, instead of stopping the whole check (tester feedback, 2026-12-04).
+export function noteCrowdedSearches(search, crowded) {
+  return async (kind, intent, context) => {
+    try {
+      return await search(kind, intent, context);
+    } catch (error) {
+      if (!/search is incomplete/i.test(String(error?.message))) {
+        throw error;
+      }
+      crowded.push({kind, intent: clone(intent)});
+      return [];
+    }
+  };
+}
+
 // Matches a shared-review item back to its candidate.
 export const sameIntent = (candidate, item) =>
   candidate.intent &&

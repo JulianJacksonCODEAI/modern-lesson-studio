@@ -36,6 +36,8 @@ import {
   withoutCandidates,
   sameIntent,
   keepSavedObjectives,
+  keepSavedFrontMatter,
+  noteCrowdedSearches,
 } from './shared-choices.mjs';
 
 export {SANDBOX_LESSONS};
@@ -318,14 +320,19 @@ export function createSession({
         requireOwnership();
         const candidates = sharedCandidates(pkg.lesson),
           unusable = candidates.filter(c => c.problem);
-        const usable = withoutCandidates(pkg, unusable);
-        const review = await prepareSharedReview(
-          usable,
-          (await makeIO()).shared
-        );
+        const usable = withoutCandidates(pkg, unusable),
+          shared = (await makeIO()).shared,
+          crowded = [];
+        const review = await prepareSharedReview(usable, {
+          ...shared,
+          search: noteCrowdedSearches(shared.search, crowded),
+        });
         const items = candidates.map(c => {
           if (c.problem) {
             return {...c, status: 'cannot-add'};
+          }
+          if (crowded.some(x => sameIntent(c, x))) {
+            return {...c, status: 'too-many'};
           }
           const item = review.items.find(i => sameIntent(c, i));
           return {...c, status: item?.action === 'reuse' ? 'found' : 'missing'};
@@ -399,6 +406,7 @@ export function createSession({
         const skipped = candidates.filter(
           c =>
             c.problem ||
+            statusOf(c) === 'too-many' ||
             (statusOf(c) === 'missing' && !chosen(add, c)) ||
             (statusOf(c) === 'found' && chosen(skip, c))
         );
@@ -423,10 +431,22 @@ export function createSession({
           (fresh.lesson.objectives || []).map(o => o.description),
           {addMissing: addObjectives}
         );
-        const reduced = objectives.pkg;
+        const frontMatter = keepSavedFrontMatter(objectives.pkg, fresh.lesson);
+        const reduced = frontMatter.pkg;
+        state.frontMatterKept = frontMatter.kept;
         state.objectivesNotCopied = objectives.notCopied;
         state.objectivesAdded = objectives.added;
-        const review = await prepareSharedReview(reduced, io.shared);
+        const crowded = [];
+        const review = await prepareSharedReview(reduced, {
+          ...io.shared,
+          search: noteCrowdedSearches(io.shared.search, crowded),
+        });
+        if (crowded.length) {
+          const x = crowded[0];
+          throw Error(
+            `Level Builder now has too many records named like “${x.kind === 'resources' ? x.intent.name : x.intent.word}”. Check the resources again.`
+          );
+        }
         const unexpected = review.items.filter(
           i =>
             i.action === 'create' &&
@@ -546,6 +566,7 @@ export function createSession({
         skipped: state.skipped,
         levelsToCopy: state.levelsToCopy,
         objectivesNotCopied: state.objectivesNotCopied,
+        frontMatterKept: state.frontMatterKept,
       });
     },
   };

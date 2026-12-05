@@ -734,6 +734,16 @@ function renderShared() {
       if (c.url) {
         li.append(copyButton(c.url));
       }
+    } else if (c.status === 'too-many') {
+      li.append(
+        Object.assign(document.createElement('p'), {
+          className: 'warn-text',
+          textContent: `Couldn't check: this course has 40 or more ${c.kind === 'resources' ? 'resources' : 'vocabulary words'} with names like this, so Lesson Studio can't pick the right one. It will be skipped. If the lesson doesn't have it yet, add it in Level Builder after saving.`,
+        })
+      );
+      if (c.url) {
+        li.append(copyButton(c.url));
+      }
     } else {
       const fs = document.createElement('fieldset');
       fs.className = 'choice';
@@ -1344,6 +1354,7 @@ function renderSession() {
     renderReview($('review-out'), job.review, {
       protectedLesson: SANDBOX_LESSONS[destination?.id]?.protected,
       leftover: leftoverContent(st.pkg?.lesson, job.review.baseline),
+      kept: st.frontMatterKept || [],
     });
   } else {
     $('review-out').replaceChildren();
@@ -1399,7 +1410,7 @@ function refresh() {
     : 'Not imported';
   $('notion-status').textContent = imports.brief
     ? `✓ ${imports.brief.name}`
-    : 'Not imported (optional, adds overview, objectives and resources)';
+    : 'Not imported (optional, adds overview, objectives and resources). Without it, the lesson keeps the overviews, purpose and prep it has in Level Builder.';
   $('lesson-label').textContent = built
     ? built.lesson.title +
       (destination
