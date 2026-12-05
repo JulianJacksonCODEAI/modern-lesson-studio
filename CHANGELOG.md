@@ -6,6 +6,13 @@ Release steps: bump `manifest.json`, update the privacy page (`docs/privacy/inde
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-04
+
+### Changed
+- Each 🎙️ Say in the speaker notes becomes its own section with **Remarks** ticked, holding only the words the teacher says (no icon, no "Say:" label), as the lesson plan page rule asks. The next tagged line (☑️ Do This, 💬 Discuss and so on) starts a new section. The slide's title and minutes stay on its first section, and if the notes open with a Say, the Say fills that titled section. Callouts and level links stay with the slide's last section. Check shows these sections as "Remarks" with "Remarks ticked".
+- Sections split off at a Say have no title by design, so they don't count toward the "no Title (N minutes) line" warning.
+- Because Level Builder sections are matched by position, importing onto a lesson saved before this version moves section text down where Say sections are added. The review lists every section it updates.
+
 ## [1.10.0] - 2026-12-04
 
 ### Fixed

@@ -70,9 +70,17 @@ export function levelNamesFromMarkdown(markdown) {
 
 // The sections whose speaker notes name levels and that have no level links yet.
 export function levelRequests(lesson) {
-  const requests = [];
-  for (const section of lesson?.sections || []) {
-    if (section.progression?.levels?.length) {
+  const requests = [],
+    sections = lesson?.sections || [];
+  // A slide split at its Say lines carries its level links on its last section only.
+  const lastOfSlide = new Map(
+    sections.filter(s => s.slide != null).map(s => [s.slide, s.id])
+  );
+  for (const section of sections) {
+    if (
+      section.progression?.levels?.length ||
+      (section.slide != null && lastOfSlide.get(section.slide) !== section.id)
+    ) {
       continue;
     }
     const found = levelNumbersFromNotes(section.sourceNotes);

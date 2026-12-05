@@ -135,10 +135,11 @@ export function renderLesson(container, lesson, onReport) {
       )
     );
     for (const s of sections) {
-      const label = `Section: ${s.title || 'Untitled section'}`;
+      const label = `Section: ${s.title || (s.remarks ? 'Remarks' : 'Untitled section')}`;
       const meta = [
         `Slide ${s.slide}`,
         s.duration != null ? `${s.duration} minutes` : null,
+        s.remarks ? 'Remarks ticked' : null,
       ]
         .filter(Boolean)
         .join(' · ');
@@ -146,8 +147,9 @@ export function renderLesson(container, lesson, onReport) {
         heading: 'h4',
         className: 'section',
         meta,
-        // Matches the grouped "no Title (N minutes) line" warning above the lesson.
-        tag: String(s.title || '').trim() ? '' : 'No title line',
+        // Matches the grouped "no Title (N minutes) line" warning above the lesson. Sections split off at a
+        // Say line have no title by design.
+        tag: s.part || String(s.title || '').trim() ? '' : 'No title line',
         resources: records,
       });
       for (const c of s.callouts || []) {

@@ -8,6 +8,7 @@ import {
   exportMarkdown,
   validateSource,
   canWrite,
+  splitSay,
 } from '../dist/core.mjs';
 const fixture = JSON.parse(
   readFileSync(new URL('../dist/fixture.json', import.meta.url))
@@ -121,4 +122,59 @@ test('export includes whole lesson and is explicitly a review artifact', () => {
   ]) {
     assert.ok(out.includes(t), t);
   }
+});
+
+test('each Say becomes its own Remarks section with the words only; callouts and level links stay on the last', () => {
+  const mic = '\u{1F399}\uFE0F',
+    check = '\u2611\uFE0F',
+    goal = '\u{1F3AF}';
+  const source = {
+    title: 'Say test',
+    slides: [
+      {id: 'a', number: 1, notes: 'Warm Up (5 minutes)'},
+      {
+        id: 'b',
+        number: 2,
+        notes: `Meet Maya (5 minutes)\n${goal} Goal of this activity: Students plan an app.\n\n${mic} Say: Meet Maya. She's 15.\nShe wants a mood app.\n\n${check} Do This: Click through the slide.\n\nTeaching Tip\nPause on frame 2.`,
+      },
+      {
+        id: 'c',
+        number: 3,
+        notes: `Plan (10 minutes)\n${mic} **Say:** Now plan with your partner.\n${check} Do This: Go to Lesson 2, Level 3.`,
+      },
+    ],
+  };
+  const p = generate(source);
+  assert.deepEqual(
+    p.sections.map(s => [s.id, s.slide, s.part, s.title, s.remarks]),
+    [
+      ['b', 2, 0, 'Meet Maya', false],
+      ['b#2', 2, 1, '', true],
+      ['b#3', 2, 2, '', false],
+      ['c', 3, 0, 'Plan', true],
+      ['c#2', 3, 1, '', false],
+    ]
+  );
+  assert.equal(
+    p.sections[1].body,
+    "Meet Maya. She's 15.\nShe wants a mood app."
+  );
+  assert.equal(p.sections[3].body, 'Now plan with your partner.');
+  assert.doesNotMatch(p.sections[1].body, /Say|fa-/);
+  assert.match(p.sections[0].body, /Goal of this activity/);
+  assert.match(p.sections[2].body, /\*\*Do This:\*\*/);
+  assert.deepEqual(p.sections[2].callouts, [
+    {type: 'Teaching Tip', body: 'Pause on frame 2.'},
+  ]);
+  assert.deepEqual(
+    p.sections.filter(s => s.callouts.length).map(s => s.id),
+    ['b#3']
+  );
+  assert.equal(p.sections[4].sourceNotes, source.slides[2].notes);
+  assert.equal(p.duration, 5);
+  assert.deepEqual(splitSay(''), []);
+  assert.deepEqual(splitSay('plain notes'), [
+    {say: false, text: 'plain notes'},
+  ]);
+  assert.deepEqual(splitSay(`${mic} **Say**: Hi.`), [{say: true, text: 'Hi.'}]);
 });
