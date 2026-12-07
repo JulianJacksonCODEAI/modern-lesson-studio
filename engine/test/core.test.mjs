@@ -178,3 +178,65 @@ test('each Say becomes its own Remarks section with the words only; callouts and
   ]);
   assert.deepEqual(splitSay(`${mic} **Say**: Hi.`), [{say: true, text: 'Hi.'}]);
 });
+
+test('blank lesson text is noted as kept from Level Builder, not as missing', () => {
+  const none = generate({
+    ...fixture,
+    teacherOverview: '',
+    studentOverview: '',
+    preparation: '',
+  });
+  assert.ok(
+    none.warnings.includes(
+      'The import has no Overview, Student Overview or Preparation, so the lesson keeps what Level Builder has for them. Import the Notion page to fill them in.'
+    )
+  );
+  assert.ok(!none.warnings.some(w => /is missing|explicitly review/.test(w)));
+  const one = generate({...fixture, preparation: ''});
+  assert.ok(
+    one.warnings.includes(
+      'The import has no Preparation, so the lesson keeps what Level Builder has for it. Import the Notion page to fill it in.'
+    )
+  );
+  assert.ok(
+    !generate(fixture).warnings.some(w => w.startsWith('The import has no'))
+  );
+});
+
+test('a plain "Say:" line (no microphone icon) also starts a Remarks section', () => {
+  const check = '\u2611\uFE0F';
+  // Slide 15 of the U1L7 AI Lab deck, as written: the Say has no icon.
+  const notes = `${check} Do This: Teachers and students should complete the end of lesson survey.\n\nSay: This is just a test\n`;
+  assert.deepEqual(splitSay(notes), [
+    {
+      say: false,
+      text: `${check} Do This: Teachers and students should complete the end of lesson survey.`,
+    },
+    {say: true, text: 'This is just a test'},
+  ]);
+  const p = generate({
+    title: 'Plain Say',
+    slides: [
+      {id: 'a', number: 1, notes: 'Wrap Up (5 minutes)'},
+      {id: 'b', number: 2, notes},
+    ],
+  });
+  assert.deepEqual(
+    p.sections.map(s => [s.id, s.remarks, s.body]),
+    [
+      ['b', false, p.sections[0].body],
+      ['b#2', true, 'This is just a test'],
+    ]
+  );
+  assert.deepEqual(splitSay('**Say:** Hi.'), [{say: true, text: 'Hi.'}]);
+  assert.deepEqual(splitSay('**Say**: Hi.'), [{say: true, text: 'Hi.'}]);
+  // A plain label ends the Say, the same as a tagged line.
+  assert.deepEqual(splitSay('Say: Hi.\nMore words.\nDo This: Click.'), [
+    {say: true, text: 'Hi.\nMore words.'},
+    {say: false, text: 'Do This: Click.'},
+  ]);
+  // "Say" without a colon is ordinary text.
+  assert.deepEqual(splitSay('Say hello to your partner.'), [
+    {say: false, text: 'Say hello to your partner.'},
+  ]);
+});
