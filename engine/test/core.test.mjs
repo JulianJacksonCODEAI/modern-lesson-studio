@@ -178,3 +178,27 @@ test('each Say becomes its own Remarks section with the words only; callouts and
   ]);
   assert.deepEqual(splitSay(`${mic} **Say**: Hi.`), [{say: true, text: 'Hi.'}]);
 });
+
+test('blank lesson text is noted as kept from Level Builder, not as missing', () => {
+  const none = generate({
+    ...fixture,
+    teacherOverview: '',
+    studentOverview: '',
+    preparation: '',
+  });
+  assert.ok(
+    none.warnings.includes(
+      'The import has no Overview, Student Overview or Preparation, so the lesson keeps what Level Builder has for them. Import the Notion page to fill them in.'
+    )
+  );
+  assert.ok(!none.warnings.some(w => /is missing|explicitly review/.test(w)));
+  const one = generate({...fixture, preparation: ''});
+  assert.ok(
+    one.warnings.includes(
+      'The import has no Preparation, so the lesson keeps what Level Builder has for it. Import the Notion page to fill it in.'
+    )
+  );
+  assert.ok(
+    !generate(fixture).warnings.some(w => w.startsWith('The import has no'))
+  );
+});

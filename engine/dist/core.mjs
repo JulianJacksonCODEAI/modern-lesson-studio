@@ -229,10 +229,22 @@ export function generate(source) {
       warnings.push(`${a.title}: section timing exceeds activity timing.`);
     }
   }
-  for (const k of ['teacherOverview', 'studentOverview', 'preparation']) {
-    if (!source[k]?.trim()) {
-      warnings.push(`${k} is missing. Add or explicitly review this field.`);
-    }
+  // A blank lesson field keeps what Level Builder has (keepSavedFrontMatter), so this is a note, not a gap to fill.
+  const blank = [
+    ['teacherOverview', 'Overview'],
+    ['studentOverview', 'Student Overview'],
+    ['preparation', 'Preparation'],
+  ]
+    .filter(([k]) => !source[k]?.trim())
+    .map(([, label]) => label);
+  if (blank.length) {
+    const list =
+      blank.length > 1
+        ? blank.slice(0, -1).join(', ') + ' or ' + blank.at(-1)
+        : blank[0];
+    warnings.push(
+      `The import has no ${list}, so the lesson keeps what Level Builder has for ${blank.length > 1 ? 'them' : 'it'}. Import the Notion page to fill ${blank.length > 1 ? 'them' : 'it'} in.`
+    );
   }
   if (!source.objectives?.length) {
     warnings.push('No objectives supplied.');
