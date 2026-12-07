@@ -248,6 +248,40 @@ if (!problems.length) {
   }
 }
 
+// ---- Chrome Web Store zip: the team build alone, manifest.json at the root ----
+// The store refuses a zip with files outside the manifest's folder, such as the team zip's install guide.
+let storeZipName = null;
+if (!problems.length) {
+  storeZipName = `lesson-studio-chrome-store-${manifest.version}.zip`;
+  const entries = teamFiles.sort().map(f => ({
+    name: f,
+    data: fs.readFileSync(path.join(out, 'team', f)),
+  }));
+  fs.writeFileSync(path.join(out, storeZipName), writeZip(entries));
+  const back = readZip(fs.readFileSync(path.join(out, storeZipName)));
+  const storeManifest = back.find(e => e.name === 'manifest.json');
+  if (back.length !== entries.length) {
+    problems.push('Store zip: wrong number of files.');
+  }
+  if (
+    !storeManifest ||
+    JSON.parse(storeManifest.data).version !== manifest.version
+  ) {
+    problems.push(
+      'Store zip: manifest.json is not at the root, or its version differs.'
+    );
+  }
+  for (const e of back) {
+    if (e.name.includes('\\') || /^advanced\//.test(e.name)) {
+      problems.push('Store zip: unexpected file ' + e.name);
+    }
+  }
+  const storeInfo = back.find(e => e.name === 'build-info.json');
+  if (!storeInfo || JSON.parse(storeInfo.data).edition !== 'team') {
+    problems.push('Store zip: not the team edition.');
+  }
+}
+
 // ---- privacy page must name this version (it's published with GitHub Pages and linked from the store) ----
 {
   const privacyFile = path.join(root, 'docs', 'privacy', 'index.md');
@@ -348,6 +382,11 @@ console.log(`full: ${all.length + 2} files → build/full`);
 console.log(`team: ${teamFiles.length} files → build/team`);
 if (zipName) {
   console.log(`share: build/${zipName} (team build + install guide)`);
+}
+if (storeZipName) {
+  console.log(
+    `chrome web store: build/${storeZipName} (team build, manifest at the root)`
+  );
 }
 if (fullZipName) {
   console.log(`full zip: build/${fullZipName} (Julian and Angi only)`);
