@@ -9,6 +9,9 @@ Release steps: bump `manifest.json`, update the privacy page (`docs/privacy/inde
 ### Added
 - The build also makes `lesson-studio-chrome-store-<version>.zip`: the team build alone, with `manifest.json` at the root, for the Chrome Web Store. The store refused the team share zip ("Files outside directory with manifest lesson-studio/ are not allowed") because its install guide sits next to the extension's folder. No change to the extension itself.
 
+### Fixed
+- Firefox: the manifest sets `gecko_android.strict_min_version` to 142.0. Without it, the add-on store's validator applied the desktop minimum (140) to Firefox for Android, which only supports `data_collection_permissions` from 142, and failed the upload. The add-on still isn't offered for Android.
+
 ## [1.14.0] - 2026-12-07
 
 ### Added
