@@ -6,7 +6,17 @@ Release steps: bump `manifest.json`, update the privacy page (`docs/privacy/inde
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-04
+
+### Fixed
+- A lesson field the import leaves blank no longer erases what Level Builder has. Importing a deck without its Notion page used to save blank Overview, Student Overview, Purpose, Preparation and Assessment Opportunities over text already typed into the lesson. Now a blank field keeps Level Builder's text, and only fields with imported text can change. The review lists the kept fields.
+- "Shared-record search is incomplete" no longer stops the whole resource check. When a resource or vocabulary name matches 40 or more records in the course (a generic name like "Activity Guide"), Lesson Studio can't tell whether it's already there or pick the right one, so that item is marked "Couldn't check" and skipped, and the rest are checked as usual. Skipped items are listed to add by hand after saving.
+
 ### Changed
+- The review says "Replace Overview" (or Student Overview, Purpose, Preparation, Assessment Opportunities) when saving would put imported text in place of text the lesson already has, and "Add …" when the field was empty. A red box lists the replaced fields, with the current and new text to compare.
+- The Save step says saving changes the lesson right away. The "Kept from the lesson" note no longer says Lesson Studio deletes nothing; it says it doesn't delete activities, sections, callouts or level links.
+- The Notion field says that without a Notion page, the lesson keeps the overviews, purpose and prep it has in Level Builder.
+- Check's "Things to look at" no longer says "teacherOverview is missing. Add or explicitly review this field." It now says the import has no Overview (or Student Overview, Preparation), so the lesson keeps what Level Builder has, and that importing the Notion page fills it in.
 - Install guide in the team zip (`docs/INSTALL-team.txt`): Firefox users install from the [Firefox Add-ons store](https://addons.mozilla.org/en-US/firefox/addon/lesson-studio/) instead of a file in the zip, and the Import step describes the link fields from 1.9.0 (paste a link or let Lesson Studio fill it in from an open tab) instead of the old "Import the open …" buttons. No code changes.
 
 ## [1.9.1] - 2026-11-29

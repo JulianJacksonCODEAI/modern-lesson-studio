@@ -182,15 +182,47 @@ export function renderLesson(container, lesson, onReport) {
 
 // Plain-language list of what the save will change, from the engine's save review.
 // leftover: from leftoverContent(), what the lesson keeps that isn't in the import.
+// Level Builder's lesson text fields, as its editor labels them.
+const LESSON_TEXT_LABELS = {
+  name: 'Lesson title',
+  overview: 'Overview',
+  studentOverview: 'Student Overview',
+  purpose: 'Purpose',
+  preparation: 'Preparation',
+  assessmentOpportunities: 'Assessment Opportunities',
+};
+const beforeAfter = ({field, before, after}) =>
+  el(
+    'details',
+    {},
+    el('summary', {textContent: field}),
+    el('p', {className: 'muted', textContent: 'Now in Level Builder:'}),
+    el('p', {className: 'replaced-text', textContent: String(before ?? '')}),
+    el('p', {className: 'muted', textContent: 'After saving:'}),
+    el('p', {className: 'replaced-text', textContent: String(after ?? '')})
+  );
+
 export function renderReview(
   container,
   review,
-  {protectedLesson = false, leftover = []} = {}
+  {protectedLesson = false, leftover = [], kept = []} = {}
 ) {
   const counts = review.expectedCounts || {};
-  const lines = [];
+  const lines = [],
+    replaced = [];
   for (const c of review.fieldChanges || []) {
-    lines.push(`Update ${c.label || c.path?.join(' / ') || 'a lesson field'}`);
+    const field =
+      c.path?.length === 1 ? LESSON_TEXT_LABELS[c.path[0]] : undefined;
+    if (!field) {
+      lines.push(
+        `Update ${c.label || c.path?.join(' / ') || 'a lesson field'}`
+      );
+    } else if (String(c.before ?? '').trim()) {
+      lines.push(`Replace ${field}`);
+      replaced.push({field, before: c.before, after: c.after});
+    } else {
+      lines.push(`Add ${field}`);
+    }
   }
   for (const c of review.activityAdditions || []) {
     lines.push(`Add activity “${c.activity?.name}”`);
@@ -237,6 +269,26 @@ export function renderReview(
       }),
       list,
       summary,
+      replaced.length
+        ? el(
+            'div',
+            {className: 'warnbox replaced'},
+            el('h4', {
+              textContent: `Replaces text already in Level Builder: ${replaced.map(r => r.field).join(', ')}`,
+            }),
+            el('p', {
+              textContent:
+                'Saving puts the imported text in place of what the lesson has now. Open each one to compare.',
+            }),
+            ...replaced.map(beforeAfter)
+          )
+        : null,
+      kept.length
+        ? el('p', {
+            className: 'muted',
+            textContent: `Kept as they are in Level Builder, because the import has no text for them: ${kept.join(', ')}.`,
+          })
+        : null,
       leftover.length
         ? el(
             'div',
@@ -246,7 +298,7 @@ export function renderReview(
             }),
             el('p', {
               textContent:
-                "Lesson Studio doesn't delete anything, so this content from the Level Builder lesson stays after saving. If it's from an earlier version or another lesson, delete it in Level Builder.",
+                "Lesson Studio doesn't delete activities, sections, callouts or level links, so this content from the Level Builder lesson stays after saving. If it's from an earlier version or another lesson, delete it in Level Builder.",
             }),
             el(
               'ul',

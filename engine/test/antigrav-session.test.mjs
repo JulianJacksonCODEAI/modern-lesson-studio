@@ -12,6 +12,8 @@ import {
   withoutCandidates,
   sameIntent,
   keepSavedObjectives,
+  keepSavedFrontMatter,
+  noteCrowdedSearches,
   normalizeObjective,
 } from '../shared-choices.mjs';
 import {assertWritableLesson} from '../dist/destination.mjs';
@@ -225,6 +227,64 @@ test('objectives: with addMissing, only Notion objectives Level Builder lacks ar
     [],
     'nothing is added when every Notion objective is already there'
   );
+});
+test('front matter: a field the import leaves blank keeps the text Level Builder has; imported text still wins', () => {
+  const lesson = generate(source);
+  Object.assign(lesson.frontMatter, {
+    teacherOverview: '',
+    studentOverview: '   ',
+    purpose: 'Imported purpose.',
+    preparation: '',
+    assessmentOpportunities: '',
+  });
+  const pkg = reviewPackageFor(source, lesson, dest);
+  const saved = {
+    overview: 'Overview typed in Level Builder.',
+    studentOverview: 'Students build an app.',
+    purpose: 'Saved purpose.',
+    preparation: '- Print the guide',
+    assessmentOpportunities: null,
+  };
+  const r = keepSavedFrontMatter(pkg, saved);
+  assert.deepEqual(r.kept, ['Overview', 'Student Overview', 'Preparation']);
+  assert.equal(r.pkg.lesson.frontMatter.teacherOverview, saved.overview);
+  assert.equal(r.pkg.lesson.frontMatter.studentOverview, saved.studentOverview);
+  assert.equal(r.pkg.lesson.frontMatter.purpose, 'Imported purpose.');
+  assert.equal(r.pkg.lesson.frontMatter.preparation, saved.preparation);
+  assert.equal(r.pkg.lesson.frontMatter.assessmentOpportunities, '');
+  assert.deepEqual(r.pkg.baseline.frontMatter, r.pkg.lesson.frontMatter);
+  assert.deepEqual(packageProblems(r.pkg), []);
+  assert.equal(pkg.lesson.frontMatter.teacherOverview, '', 'input unchanged');
+  assert.deepEqual(keepSavedFrontMatter(pkg, {}).kept, []);
+});
+test('resource check: a name that fills the 40-record search is noted and skipped; other errors still stop', async () => {
+  const crowded = [],
+    intent = sharedIntent('resources', {
+      key: 'import-0',
+      name: 'Activity Guide',
+      type: 'Activity Guide',
+      audience: 'Student',
+      url: 'https://docs.google.com/document/d/b/edit',
+    });
+  const full = noteCrowdedSearches(async () => {
+    throw Error(
+      'Shared-record search is incomplete. Use a more specific name.'
+    );
+  }, crowded);
+  assert.deepEqual(await full('resources', intent, {}), []);
+  assert.deepEqual(crowded, [{kind: 'resources', intent}]);
+  const rows = [{id: 1}];
+  assert.equal(
+    await noteCrowdedSearches(async () => rows, crowded)('resources', intent),
+    rows
+  );
+  await assert.rejects(
+    noteCrowdedSearches(async () => {
+      throw Error('Shared-record search failed.');
+    }, crowded)('resources', intent),
+    /search failed/
+  );
+  assert.equal(crowded.length, 1);
 });
 test('unit and course lesson links are opened as editor pages so their real ID can be read', () => {
   assert.equal(

@@ -747,6 +747,32 @@ fieldset.choice legend {
   margin: 0;
   padding-left: 1.1rem;
 }
+/* Lesson text the save would replace, with before/after to compare. */
+.replaced {
+  border: 1px solid var(--error);
+  background: var(--error-bg);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 8px 0;
+}
+.replaced h4 {
+  margin: 0 0 4px;
+}
+.replaced p {
+  margin: 0 0 4px;
+}
+.replaced summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.replaced-text {
+  white-space: pre-wrap;
+  max-height: 10rem;
+  overflow: auto;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--surface);
+}
 .access {
   padding-bottom: 0;
 }
