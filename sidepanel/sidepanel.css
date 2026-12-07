@@ -147,6 +147,79 @@ p {
   overflow-wrap: anywhere;
 }
 
+/* View menu: a button at the end of the brand row opens a popover menu of the four layouts. */
+.view-trigger {
+  margin-left: auto;
+  flex: none;
+  padding: 6px 10px;
+}
+.view-trigger[aria-expanded='true'] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.view-menu {
+  /* Below the trigger, right edges lined up, flipping up if there's no room below. */
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block;
+  inset: auto;
+  margin: 4px 0 0;
+  padding: 4px;
+  max-inline-size: min(300px, calc(100vw - 16px));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+@supports not (position-area: block-end) {
+  .view-menu {
+    position: fixed;
+    margin: 0;
+  }
+}
+.view-menu [focusgroup] {
+  display: grid;
+  gap: 2px;
+}
+.view-menu [data-view] {
+  display: grid;
+  gap: 2px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.view-menu [data-view][hidden] {
+  display: none;
+}
+.view-menu [data-view] span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.view-menu [data-view]:hover:not(:disabled),
+.view-menu [data-view]:focus-visible {
+  background: var(--surface-2);
+}
+.view-menu [data-view]:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.view-note {
+  margin: 6px 10px 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.view-msg {
+  padding: 0 16px 8px;
+}
+.view-msg:empty {
+  display: none;
+}
+
 .tablist {
   display: flex;
   overflow-x: auto;

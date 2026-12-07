@@ -257,8 +257,9 @@ export function presentationParts(parts, name = 'Presentation') {
     kind: 'slides',
     title: name.replace(/\.pptx$/i, ''),
     slides,
+    // Slide 1 is the title slide, which needs no notes (tester feedback, 2026-12-07).
     warnings: slides
-      .filter(s => !s.notes)
+      .filter(s => !s.notes && s.number !== 1)
       .map(s => 'Slide ' + s.number + ' has no speaker notes.'),
   };
 }
@@ -331,8 +332,9 @@ export function slidesJson(data) {
       encodeURIComponent(data.presentationId) +
       '/edit',
     slides,
+    // Slide 1 is the title slide, which needs no notes (tester feedback, 2026-12-07).
     warnings: slides
-      .filter(s => !s.notes)
+      .filter(s => !s.notes && s.number !== 1)
       .map(s => 'Slide ' + s.number + ' has no speaker notes.'),
   };
 }

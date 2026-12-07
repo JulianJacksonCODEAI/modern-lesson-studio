@@ -14,7 +14,7 @@ import {
   slideFinder,
 } from '../shared/lesson-view.mjs';
 import {leftoverContent} from '../shared/leftover.mjs';
-import {sideBySide} from '../shared/side-by-side.mjs';
+import {canSplit, showView} from '../shared/side-by-side.mjs';
 import {
   buildReport,
   sendReport,
@@ -1183,21 +1183,129 @@ $('btn-prepare').addEventListener('click', e =>
 $('btn-prepare-no-obj').addEventListener('click', e =>
   runPrepare(e.currentTarget, {addObjectives: false})
 );
-$('btn-side-by-side').addEventListener('click', e =>
-  withBusy(e.currentTarget, 'Arranging windows…', async () => {
+
+// ---------- View menu (header): Lesson, Slides, Split view, Two windows ----------
+// A popover menu (modern-web-guidance "menu"): the trigger is a command invoker, the items a focusgroup.
+const viewTrigger = $('view-trigger'),
+  viewMenu = $('view-menu'),
+  viewItems = [...viewMenu.querySelectorAll('[data-view]')],
+  viewGroup = viewMenu.querySelector('[focusgroup]');
+let viewByKey = false; // only a keyboard open moves focus into the menu
+if (!('command' in HTMLButtonElement.prototype)) {
+  // Invoker commands: Chrome 135+, Firefox 144+. popovertarget does the same before that.
+  viewTrigger.removeAttribute('command');
+  viewTrigger.removeAttribute('commandfor');
+  viewTrigger.setAttribute('popovertarget', 'view-menu');
+}
+const enabledViews = () => viewItems.filter(b => !b.disabled && !b.hidden);
+const viewOpen = () => viewMenu.matches(':popover-open');
+async function updateViewItems() {
+  if (!destTabId) {
+    await findDestination();
+  }
+  const deck = !!imports.slides?.url;
+  for (const b of viewItems) {
+    b.hidden = b.dataset.view === 'split' && !canSplit(chrome);
+    b.disabled = busy || !destTabId || (b.dataset.view !== 'lesson' && !deck);
+  }
+  const note = !destTabId
+    ? 'Open your lesson in Level Builder in this window first.'
+    : !deck
+      ? 'Import a Slides deck to show the slides.'
+      : '';
+  $('view-note').textContent = note;
+  $('view-note').hidden = !note;
+}
+viewTrigger.addEventListener('pointerdown', () => (viewByKey = false));
+viewTrigger.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    viewByKey = true;
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    viewByKey = true;
+    if (viewOpen()) {
+      enabledViews()[0]?.focus();
+    } else {
+      viewTrigger.click();
+    }
+  }
+});
+viewMenu.addEventListener('toggle', async e => {
+  const open = e.newState === 'open';
+  viewTrigger.setAttribute('aria-expanded', String(open));
+  if (!open) {
+    return;
+  }
+  const enter = viewByKey;
+  viewByKey = false;
+  if (!CSS.supports('position-area', 'block-end')) {
+    const r = viewTrigger.getBoundingClientRect();
+    viewMenu.style.top = r.bottom + 4 + 'px';
+    viewMenu.style.right = Math.max(8, innerWidth - r.right) + 'px';
+  }
+  await updateViewItems();
+  if (enter && viewOpen()) {
+    enabledViews()[0]?.focus();
+  }
+});
+if (!Object.hasOwn(HTMLElement.prototype, 'focusGroup')) {
+  // No native focusgroup (Firefox): menu roles and Up/Down by script.
+  viewGroup.setAttribute('role', 'menu');
+  viewItems.forEach(b => b.setAttribute('role', 'menuitem'));
+  viewGroup.addEventListener('keydown', e => {
+    const items = enabledViews(),
+      i = items.indexOf(document.activeElement);
+    if (i < 0 || !['ArrowDown', 'ArrowUp'].includes(e.key)) {
+      return;
+    }
+    e.preventDefault();
+    items[
+      (i + (e.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length
+    ].focus();
+  });
+}
+viewGroup.addEventListener('keydown', e => {
+  const items = enabledViews();
+  if (items.length && (e.key === 'Home' || e.key === 'End')) {
+    e.preventDefault();
+    items[e.key === 'Home' ? 0 : items.length - 1].focus();
+  }
+});
+document.addEventListener('focusin', e => {
+  if (viewOpen() && e.target !== viewTrigger && !viewMenu.contains(e.target)) {
+    viewMenu.hidePopover();
+  }
+});
+for (const b of viewItems) {
+  b.addEventListener('pointermove', () => {
+    if (!b.disabled && document.activeElement !== b) {
+      b.focus();
+    }
+  });
+  b.addEventListener('click', async () => {
+    viewMenu.hidePopover(); // returns focus to the trigger
+    if (busy) {
+      return;
+    }
     try {
-      await sideBySide({
+      if (!destTabId) {
+        await findDestination();
+      }
+      if (!destTabId) {
+        throw Error('Open your lesson in Level Builder in this window first.');
+      }
+      await showView(b.dataset.view, {
         deckUrl: imports.slides?.url,
         lessonTabId: destTabId,
         screen: window.screen,
         api: chrome,
       });
-      say('save-msg', '');
+      say('view-msg', '');
     } catch (err) {
-      say('save-msg', 'Could not arrange the windows: ' + err.message, 'error');
+      say('view-msg', "Couldn't change the view: " + err.message, 'error');
     }
-  })
-);
+  });
+}
 $('approve').addEventListener('change', refresh);
 $('btn-save').addEventListener('click', e =>
   withBusy(e.currentTarget, 'Saving and checking…', async () => {
@@ -1561,7 +1669,6 @@ function refresh() {
   $('btn-fill').disabled = busy || !st?.job || !!st?.filled;
   $('btn-check-my-save').disabled = busy;
   $('btn-put-back').disabled = busy;
-  $('btn-side-by-side').disabled = busy || !imports.slides || !destTabId;
   $('dest-open').hidden = !!destination;
 
   // Say why a step's button is disabled instead of leaving it greyed out.

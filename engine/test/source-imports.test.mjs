@@ -201,6 +201,34 @@ test('Slides API imports speaker notes and combined partial imports preserve unr
   assert.equal(combined.source.slides[0].id, 'stable');
   assert.throws(() => combineSourceImports(base(), [deck, deck]), /one file/);
 });
+test('a title slide without notes is not flagged; later slides without notes are', () => {
+  const slide = (objectId, notes) => ({
+    objectId,
+    slideProperties: {
+      notesPage: {
+        notesProperties: {speakerNotesObjectId: 'n-' + objectId},
+        pageElements: notes
+          ? [
+              {
+                objectId: 'n-' + objectId,
+                shape: {text: {textElements: [{textRun: {content: notes}}]}},
+              },
+            ]
+          : [],
+      },
+    },
+  });
+  const deck = slidesJson({
+    presentationId: 'deck',
+    title: 'Deck',
+    slides: [
+      slide('title'),
+      slide('warm', 'Warm Up (5 minutes)\n'),
+      slide('blank'),
+    ],
+  });
+  assert.deepEqual(deck.warnings, ['Slide 3 has no speaker notes.']);
+});
 test('file dispatch accepts supported files and rejects malformed JSON without modifying the base', async () => {
   const file = {
     name: 'brief.md',

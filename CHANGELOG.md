@@ -6,6 +6,21 @@ Release steps: bump `manifest.json`, update the privacy page (`docs/privacy/inde
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-07
+
+### Added
+- **View** menu at the top of the panel, on every step, with four layouts for comparing the slides with the lesson:
+  - **Lesson**: the Level Builder lesson in front, with the panel beside it.
+  - **Slides**: the deck in front, in the lesson's window, with the panel beside it. A deck open in another window moves into this one; a closed deck opens from its link.
+  - **Split view**: the deck on the left and the lesson on the right in one window, using Chrome's split view (Chrome 155 and later). The deck takes the lesson tab's tab group and pinned state so the two can be split. Hidden where the browser can't split tabs (Firefox for now).
+  - **Two windows**: the deck on the left half of the screen and the lesson and panel on the right, as the 1.12.0 button did.
+  Choosing a layout separates any split view first. Only Two windows changes window sizes.
+
+### Changed
+- The "Put the slides and lesson side by side" button on the Save step is replaced by the View menu.
+- Check no longer warns that slide 1 has no speaker notes: it's the title slide. Other slides without notes are still listed.
+- Privacy page: Lesson Studio looks for the imported deck's tab in any window when you choose a layout from View.
+
 ## [1.13.0] - 2026-12-06
 
 ### Added
