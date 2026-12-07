@@ -26,7 +26,10 @@ export function firefoxManifest(m, {edition}) {
       // 140: the first version that supports data_collection_permissions.
       data_collection_permissions: {required: ['websiteContent']},
     },
-    // No gecko_android: Firefox for Android has no sidebar, so the add-on can't run there.
+    // Firefox for Android has no sidebar, so the add-on isn't offered there (Android stays unticked on AMO).
+    // AMO's linter still checks Android against gecko's minimum unless gecko_android sets its own, and
+    // Android only supports data_collection_permissions from 142.
+    gecko_android: {strict_min_version: '142.0'},
   };
   return f;
 }
