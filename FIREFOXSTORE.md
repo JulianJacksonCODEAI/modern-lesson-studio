@@ -102,24 +102,24 @@ New since 1.9.1:
 - Each change in the review names the slide it came from. The title slide no longer needs speaker notes.
 ```
 
-## Notes to Reviewer (paste with each new version)
+## Notes to Reviewer (paste with each new version; keep it under 3,000 characters)
 
 ```text
 Lesson Studio is a tool for the Code.org curriculum team. It reads a lesson's Google Slides speaker notes and Notion page and saves them into a Code.org Level Builder lesson the user owns.
 
-What changed for review since 1.9.1: no new permissions. The View menu moves the deck and lesson tabs between windows and resizes windows (tabs.move, windows.create, windows.update). "Put the changes in the editor" uses the same scripting in the Level Builder editor as before, but fills the form without saving.
+Changed since 1.9.1: no new permissions. The View menu moves the deck and lesson tabs between windows and resizes windows (tabs.move, windows.create, windows.update). "Put the changes in the editor" uses the same Level Builder scripting as before but fills the form without saving. The manifest sets gecko_android.strict_min_version to 142.0 so data_collection_permissions validates; the add-on is not offered for Android, which has no sidebar.
 
-Source: https://github.com/JulianJacksonCODEAI/modern-lesson-studio (tag for this version, for example v1.14.1). The add-on is plain JavaScript modules copied as written. There is no bundler, transpiler or minifier: scripts/build.mjs only copies the files the sidebar and background script import, then writes a Firefox manifest (scripts/firefox-manifest.mjs). A few files have long lines because of long regular expressions and strings, not minification. To rebuild: npm install, then node scripts/build.mjs. Output: build/team-firefox.
+Source: https://github.com/JulianJacksonCODEAI/modern-lesson-studio (tag v1.14.1). Plain JavaScript modules copied as written: no bundler, transpiler or minifier. scripts/build.mjs copies the imported files and writes the Firefox manifest (scripts/firefox-manifest.mjs). Long lines come from long regular expressions and strings. To rebuild: npm install, then node scripts/build.mjs. Output: build/team-firefox.
 
-No remote code. There is no eval or new Function, and no scripts are loaded from the network. The only fetch() calls read files packaged with the add-on (shared/report-form.json, build-info.json).
+No remote code: no eval or new Function, no scripts loaded from the network. fetch() only reads packaged files (shared/report-form.json, build-info.json).
 
 Permissions:
-- tabs: reads the addresses and titles of tabs in the current window, so it can fill in a Slides, Notion or Level Builder link and find the open lesson editor. Only those three sites' addresses are used. When the user picks a layout from the View menu, it also looks for the imported deck's tab in other windows, so it can move that tab. It doesn't read those pages.
-- scripting: runs read-only scripts in the Slides deck and Notion page the user imports, and in the Level Builder lesson editor to read and save the lesson.
-- storage: keeps the import and save records in session storage only (cleared when the browser closes).
-- Host permissions: docs.google.com/presentation (read the deck), *.notion.so, *.notion.site and app.notion.com (read the page), levelbuilder-studio.code.org (read and save the lesson), docs.google.com/forms (send a problem report only when the user chooses Report a problem).
+- tabs: reads tab addresses and titles in the current window to fill in a Slides, Notion or Level Builder link and find the open lesson editor. For a View menu layout it also finds the imported deck's tab in other windows to move it. It doesn't read those pages.
+- scripting: read-only scripts in the imported Slides deck and Notion page, and in the Level Builder lesson editor to read and save the lesson.
+- storage: import and save records in session storage only (cleared when the browser closes).
+- Host permissions: docs.google.com/presentation (deck), *.notion.so, *.notion.site and app.notion.com (page), levelbuilder-studio.code.org (read and save the lesson), docs.google.com/forms (problem report, only when the user sends one).
 
-Data collection: websiteContent (required). Page content is read only from the deck, page and lesson the user chooses. It is saved only to that user's Level Builder lesson after they approve the change list. A report goes to the team's Google Form only when the user sends it. Privacy policy: https://julianjacksoncodeai.github.io/modern-lesson-studio/privacy/
+Data collection: websiteContent (required). Content is read only from the deck, page and lesson the user chooses, and saved only to their Level Builder lesson after they approve the change list. A report goes to the team's Google Form only when the user sends it. Privacy policy: https://julianjacksoncodeai.github.io/modern-lesson-studio/privacy/
 
-Testing: saving needs a Code.org Level Builder account with edit access to a lesson, which reviewers won't have. Importing and Check can be tried with any Google Slides deck that has speaker notes. Open the sidebar, paste the deck's link (or have the deck open in another tab) and click Import, then open the Check tab. The View menu needs an open Level Builder lesson, so without one its layouts are greyed out with a note saying so.
+Testing: saving needs a Level Builder account with edit access to a lesson, which reviewers won't have. Import and Check work with any Google Slides deck that has speaker notes: open the sidebar, paste the deck's link (or have the deck open in another tab), click Import, then open the Check tab. Without an open Level Builder lesson, the View menu's layouts are greyed out with a note saying why.
 ```
