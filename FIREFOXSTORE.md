@@ -90,7 +90,7 @@ Paste the text of `docs/privacy/index.md` from "Lesson Studio is a browser exten
 
 The launch video is in Drive: "Lesson Studio Plugin Launch 2026-11-26 00.12.mp4" (shared with anyone who has the link). Before putting its link in the description, watch it for anything that shouldn't be public: course, unit or lesson names, students' or colleagues' names, internal links. If any appear, re-record it with sample content first. For a public listing, an unlisted YouTube upload plays more reliably than a Drive link. Replace VIDEO-LINK in the description with the link, or delete that line.
 
-## Release notes (1.14.0, paste with the upload)
+## Release notes (1.14.1, paste with the upload)
 
 ```text
 New since 1.9.1:
@@ -109,7 +109,7 @@ Lesson Studio is a tool for the Code.org curriculum team. It reads a lesson's Go
 
 What changed for review since 1.9.1: no new permissions. The View menu moves the deck and lesson tabs between windows and resizes windows (tabs.move, windows.create, windows.update). "Put the changes in the editor" uses the same scripting in the Level Builder editor as before, but fills the form without saving.
 
-Source: https://github.com/JulianJacksonCODEAI/modern-lesson-studio (tag for this version, for example v1.14.0). The add-on is plain JavaScript modules copied as written. There is no bundler, transpiler or minifier: scripts/build.mjs only copies the files the sidebar and background script import, then writes a Firefox manifest (scripts/firefox-manifest.mjs). A few files have long lines because of long regular expressions and strings, not minification. To rebuild: npm install, then node scripts/build.mjs. Output: build/team-firefox.
+Source: https://github.com/JulianJacksonCODEAI/modern-lesson-studio (tag for this version, for example v1.14.1). The add-on is plain JavaScript modules copied as written. There is no bundler, transpiler or minifier: scripts/build.mjs only copies the files the sidebar and background script import, then writes a Firefox manifest (scripts/firefox-manifest.mjs). A few files have long lines because of long regular expressions and strings, not minification. To rebuild: npm install, then node scripts/build.mjs. Output: build/team-firefox.
 
 No remote code. There is no eval or new Function, and no scripts are loaded from the network. The only fetch() calls read files packaged with the add-on (shared/report-form.json, build-info.json).
 

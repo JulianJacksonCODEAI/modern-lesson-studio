@@ -400,6 +400,23 @@ if (problems.length) {
   console.error('\nBUILD CHECK FAILED:\n- ' + problems.join('\n- '));
   process.exit(1);
 }
+// Move zips from earlier versions into build/_ARCHIVE, so build/ only holds this version's files.
+const archive = path.join(out, '_ARCHIVE');
+const oldZips = fs
+  .readdirSync(out)
+  .filter(
+    f =>
+      /^lesson-studio-.+\.zip$/.test(f) &&
+      !f.endsWith(`-${manifest.version}.zip`)
+  );
+if (oldZips.length) {
+  fs.mkdirSync(archive, {recursive: true});
+  for (const f of oldZips) {
+    fs.rmSync(path.join(archive, f), {force: true});
+    fs.renameSync(path.join(out, f), path.join(archive, f));
+  }
+  console.log(`archived ${oldZips.length} older zip(s) → build/_ARCHIVE`);
+}
 console.log(
   'Build checks passed: no broken imports in either build, and no advanced code in the team build.'
 );
