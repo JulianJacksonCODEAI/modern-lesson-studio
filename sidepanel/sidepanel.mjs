@@ -1210,6 +1210,67 @@ $('btn-save').addEventListener('click', e =>
     renderSession();
   })
 );
+$('btn-fill').addEventListener('click', e =>
+  withBusy(
+    e.currentTarget,
+    'Putting the changes in the editor… keep the Level Builder tab open',
+    async () => {
+      try {
+        await session.fillEditor();
+        say(
+          'save-msg',
+          'The changes are in the editor, not saved. Compare them, then click Save and Keep Editing in Level Builder.',
+          'ok'
+        );
+      } catch (err) {
+        say(
+          'save-msg',
+          'Could not put the changes in: ' + err.message,
+          'error'
+        );
+      }
+      renderSession();
+    }
+  )
+);
+$('btn-check-my-save').addEventListener('click', e =>
+  withBusy(e.currentTarget, 'Reading the saved lesson…', async () => {
+    try {
+      const result = await session.checkMySave();
+      say(
+        'save-msg',
+        result.status === 'not-saved-yet'
+          ? "Level Builder hasn't saved the changes yet. Click Save and Keep Editing in the editor, then Check my save."
+          : ''
+      );
+    } catch (err) {
+      say('save-msg', err.message, 'error');
+    }
+    renderSession();
+  })
+);
+$('btn-put-back').addEventListener('click', e =>
+  withBusy(e.currentTarget, 'Putting the editor back…', async () => {
+    try {
+      await session.putBack();
+      say(
+        'save-msg',
+        'The editor is back as it was. Nothing was saved. Prepare the changes again when you are ready.',
+        'ok'
+      );
+    } catch (err) {
+      say(
+        'save-msg',
+        err.message +
+          (/already saved/.test(err.message)
+            ? ''
+            : ' To throw the changes away by hand, reload the Level Builder tab and choose to leave without saving.'),
+        'error'
+      );
+    }
+    renderSession();
+  })
+);
 $('btn-check-again').addEventListener('click', e =>
   withBusy(e.currentTarget, 'Checking…', async () => {
     try {
@@ -1244,6 +1305,8 @@ const RESULT_TEXT = {
     "The save wasn't confirmed. Lesson Studio will not resend it. Use Check again to read the lesson, or report the problem.",
   'save-rejected-unchanged':
     'Level Builder rejected the save. The lesson was not changed.',
+  'user-save-differs':
+    "Level Builder saved the lesson, but it differs from the reviewed changes (listed below). If you changed the editor yourself before saving, that's expected. Otherwise, report the problem.",
 };
 function renderSkipped() {
   const st = session?.state,
@@ -1381,7 +1444,9 @@ function renderSession() {
     $('review-out').replaceChildren();
   }
   renderSkipped();
-  $('approve-box').hidden = !job || !!receipt?.attempted || !!st?.needsRecovery;
+  $('approve-box').hidden =
+    !job || !!receipt?.attempted || !!st?.needsRecovery || !!st?.filled;
+  $('filled-box').hidden = !st?.filled || !!receipt?.attempted;
   $('result-card').hidden = !receipt && !st?.needsRecovery;
   if (receipt) {
     const p = document.createElement('p');
@@ -1447,7 +1512,8 @@ function refresh() {
     owned = st?.ownershipConfirmed === true,
     checked = !!st?.sharedCheck,
     waiting = pendingChoices();
-  const locked = !!st?.receipt?.attempted || !!st?.needsRecovery;
+  const locked =
+    !!st?.receipt?.attempted || !!st?.needsRecovery || !!st?.filled;
   $('btn-check-shared').disabled =
     busy || !built || !session || !owned || locked;
   $('btn-check-shared').textContent = checked
@@ -1492,6 +1558,9 @@ function refresh() {
               : 'Prepare changes';
   }
   $('btn-save').disabled = busy || !$('approve').checked || !st?.job;
+  $('btn-fill').disabled = busy || !st?.job || !!st?.filled;
+  $('btn-check-my-save').disabled = busy;
+  $('btn-put-back').disabled = busy;
   $('btn-side-by-side').disabled = busy || !imports.slides || !destTabId;
   $('dest-open').hidden = !!destination;
 
