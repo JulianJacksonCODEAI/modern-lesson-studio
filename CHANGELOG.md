@@ -6,6 +6,8 @@ Release steps: bump `manifest.json`, update the privacy page (`docs/privacy/inde
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-12-07
+
 ### Added
 - The build also makes `lesson-studio-chrome-store-<version>.zip`: the team build alone, with `manifest.json` at the root, for the Chrome Web Store. The store refused the team share zip ("Files outside directory with manifest lesson-studio/ are not allowed") because its install guide sits next to the extension's folder. No change to the extension itself.
 
