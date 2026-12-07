@@ -90,22 +90,36 @@ Paste the text of `docs/privacy/index.md` from "Lesson Studio is a browser exten
 
 The launch video is in Drive: "Lesson Studio Plugin Launch 2026-11-26 00.12.mp4" (shared with anyone who has the link). Before putting its link in the description, watch it for anything that shouldn't be public: course, unit or lesson names, students' or colleagues' names, internal links. If any appear, re-record it with sample content first. For a public listing, an unlisted YouTube upload plays more reliably than a Drive link. Replace VIDEO-LINK in the description with the link, or delete that line.
 
+## Release notes (1.14.0, paste with the upload)
+
+```text
+New since 1.9.1:
+- View menu at the top of the sidebar: show the lesson, the slides, or both in two windows, to compare the slides with the lesson.
+- Put the changes in the editor: Lesson Studio fills the open Level Builder editor with the reviewed changes and stops. Check the editor, click Level Builder's own Save, then use Check my save to confirm it. Put the editor back undoes the fill. Lesson Studio can still save for you.
+- Each "Say" in the speaker notes becomes its own section with Remarks ticked, with or without the microphone icon.
+- Importing without a Notion page no longer erases the lesson's overviews, purpose and preparation. The review says Replace or Add for each field it would change.
+- A resource or vocabulary name shared by many records (such as "Activity Guide") is skipped and listed to add by hand, instead of stopping the check.
+- Each change in the review names the slide it came from. The title slide no longer needs speaker notes.
+```
+
 ## Notes to Reviewer (paste with each new version)
 
 ```text
 Lesson Studio is a tool for the Code.org curriculum team. It reads a lesson's Google Slides speaker notes and Notion page and saves them into a Code.org Level Builder lesson the user owns.
 
-Source: https://github.com/JulianJacksonCODEAI/modern-lesson-studio (tag for this version, for example v1.9.1). The add-on is plain JavaScript modules copied as written. There is no bundler, transpiler or minifier: scripts/build.mjs only copies the files the sidebar and background script import, then writes a Firefox manifest (scripts/firefox-manifest.mjs). A few files have long lines because of long regular expressions and strings, not minification. To rebuild: npm install, then node scripts/build.mjs. Output: build/team-firefox.
+What changed for review since 1.9.1: no new permissions. The View menu moves the deck and lesson tabs between windows and resizes windows (tabs.move, windows.create, windows.update). "Put the changes in the editor" uses the same scripting in the Level Builder editor as before, but fills the form without saving.
+
+Source: https://github.com/JulianJacksonCODEAI/modern-lesson-studio (tag for this version, for example v1.14.0). The add-on is plain JavaScript modules copied as written. There is no bundler, transpiler or minifier: scripts/build.mjs only copies the files the sidebar and background script import, then writes a Firefox manifest (scripts/firefox-manifest.mjs). A few files have long lines because of long regular expressions and strings, not minification. To rebuild: npm install, then node scripts/build.mjs. Output: build/team-firefox.
 
 No remote code. There is no eval or new Function, and no scripts are loaded from the network. The only fetch() calls read files packaged with the add-on (shared/report-form.json, build-info.json).
 
 Permissions:
-- tabs: reads the addresses and titles of tabs in the current window, so it can fill in a Slides, Notion or Level Builder link and find the open lesson editor. Only those three sites' addresses are used.
+- tabs: reads the addresses and titles of tabs in the current window, so it can fill in a Slides, Notion or Level Builder link and find the open lesson editor. Only those three sites' addresses are used. When the user picks a layout from the View menu, it also looks for the imported deck's tab in other windows, so it can move that tab. It doesn't read those pages.
 - scripting: runs read-only scripts in the Slides deck and Notion page the user imports, and in the Level Builder lesson editor to read and save the lesson.
 - storage: keeps the import and save records in session storage only (cleared when the browser closes).
 - Host permissions: docs.google.com/presentation (read the deck), *.notion.so, *.notion.site and app.notion.com (read the page), levelbuilder-studio.code.org (read and save the lesson), docs.google.com/forms (send a problem report only when the user chooses Report a problem).
 
 Data collection: websiteContent (required). Page content is read only from the deck, page and lesson the user chooses. It is saved only to that user's Level Builder lesson after they approve the change list. A report goes to the team's Google Form only when the user sends it. Privacy policy: https://julianjacksoncodeai.github.io/modern-lesson-studio/privacy/
 
-Testing: saving needs a Code.org Level Builder account with edit access to a lesson, which reviewers won't have. Importing and Check can be tried with any Google Slides deck that has speaker notes. Open the sidebar, paste the deck's link (or have the deck open in another tab) and click Import, then open the Check tab.
+Testing: saving needs a Code.org Level Builder account with edit access to a lesson, which reviewers won't have. Importing and Check can be tried with any Google Slides deck that has speaker notes. Open the sidebar, paste the deck's link (or have the deck open in another tab) and click Import, then open the Check tab. The View menu needs an open Level Builder lesson, so without one its layouts are greyed out with a note saying so.
 ```

@@ -119,11 +119,24 @@ https://github.com/JulianJacksonCODEAI/modern-lesson-studio/issues
 | 1.1.0 | 2026-11-22 | Team build: Import → read-only Check → Save, with the prototype's tested save and readback; Report a problem. | Draft, not submitted |
 | 1.5.0 | 2026-11-23 | AI runs only on the user's computer (Gemini removed); security audit fixes. | Not submitted |
 | 1.6.0 | 2026-11-23 | Lesson data kept only for the browser session; reports filled on the form's page; accessibility and security audit fixes; save check accepts Level Builder's equivalent values. | Ready to submit after screenshots |
+| 1.14.0 | 2026-12-07 | View menu (Lesson, Slides, Split view, Two windows); fill the editor and let the author save; Say sections with Remarks ticked; front matter kept without a Notion page. First upload, as `lesson-studio-chrome-store-1.14.0.zip`. | Submitting |
 
 ## Review notes
 
 ### Notes for the reviewer
-Lesson Studio is an internal tool for Code.org curriculum staff. Using it needs a Level Builder account (staff only) and a lesson the user can edit. To review without an account: the Import and Check steps work with any Google Slides deck.
+Updated for 1.14.0. Paste into the dashboard's test instructions.
+
+```text
+Lesson Studio is an internal tool for Code.org curriculum staff. It copies a lesson's Google Slides speaker notes and Notion page into a Code.org Level Builder lesson the user owns, then checks the save.
+
+Testing: saving needs a Code.org Level Builder account with edit access to a lesson (staff only). Without one, Import and Check work with any Google Slides deck that has speaker notes: click the toolbar icon to open the side panel, paste the deck's link (or open the deck in another tab) and click Import, then open the Check tab. The View menu needs an open Level Builder lesson, so without one its layouts are greyed out with a note saying so.
+
+Permissions: tabs finds the open deck, Notion page and Level Builder lesson by address; when the user picks a layout from the View menu, it moves the deck and lesson tabs or their windows (Split view uses chrome.tabs.createSplit, Chrome 155 and later). scripting runs read-only exporters in the deck and Notion page the user imports, and reads, fills and saves the Level Builder lesson the user confirmed is theirs. storage keeps the import in session storage only. sidePanel shows the panel.
+
+No remote code: everything ships in the package, with no eval and no scripts loaded from the network.
+
+Source: https://github.com/JulianJacksonCODEAI/modern-lesson-studio (tag v1.14.0). Privacy policy: https://julianjacksoncodeai.github.io/modern-lesson-studio/privacy/
+```
 
 ### Known limits
 - Saves go to any lesson the user confirms is theirs (shown with its name, unit and ID). Lesson Studio can't tell an official lesson from a draft by its link, so the confirmation is the safeguard. The review team may ask about this.
