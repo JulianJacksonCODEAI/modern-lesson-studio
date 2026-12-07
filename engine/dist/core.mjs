@@ -34,10 +34,14 @@ export function convertNotes(input) {
   text = text.replace(/^(Level \d+:)(.*)$/gm, '- **$1**$2');
   return {text: text.trim(), changes};
 }
-// Splits a slide's notes at each 🎙️ Say. A Say runs until the next line that starts with a speaker-note tag
-// (🎯 💬 💡 ☑️ 📄 🔁 💻, or another 🎙️). Its text drops the icon and the "Say:" label.
-const TAG_LINE = /^\s*(?:🎯|💬|💡|☑|📄|🔁|💻|🎙|🎤)/u,
-  SAY_LINE = /^\s*(?:🎙|🎤)️?\s*(?:(?:\*\*)?Say\b(?:\*\*)?\s*:?(?:\*\*)?)?\s*/iu;
+// Splits a slide's notes at each Say: a line that starts with 🎙️ (with or without "Say:") or with a plain "Say:"
+// label (tester feedback, 2026-12-06: decks write "Say:" without the icon). A Say runs until the next line that
+// starts with a speaker-note tag (🎯 💬 💡 ☑️ 📄 🔁 💻, or a plain "Do This:", "Discuss:" and so on) or another Say.
+// Its text drops the icon and the "Say:" label. "Say" without a colon is ordinary text.
+const TAG_LINE =
+    /^\s*(?:🎯|💬|💡|☑|📄|🔁|💻|🎙|🎤|(?:\*\*)?(?:Goal of this activity|Discussion Goal|Do This|Discuss|Distribute|Circulate|Transition)(?:\*\*)?\s*:)/iu,
+  SAY_LINE =
+    /^\s*(?:(?:🎙|🎤)️?\s*(?:(?:\*\*)?Say\b(?:\*\*)?\s*:?(?:\*\*)?)?|(?:\*\*)?Say(?:\*\*)?\s*:(?:\*\*)?)\s*/iu;
 export function splitSay(text) {
   const parts = [];
   let current = null;
