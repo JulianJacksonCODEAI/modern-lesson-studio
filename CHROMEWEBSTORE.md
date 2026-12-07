@@ -45,12 +45,12 @@ English
 | Asset | Size | Status | File |
 |-------|------|--------|------|
 | Store icon | 128×128 PNG | ✅ Ready | `icons/icon-128.png` |
-| Screenshots 1–5 | 1280×800 | ✅ Ready | `docs/images/store/01-import.png` … `05-report.png` |
+| Screenshots 1–5 | 1280×800 | ✅ Ready | `docs/images/store/1.14.0/01-import.png`, `02-split-view.png`, `03-check.png`, `04-teaching-guide.png`, `05-review-save.png` |
 | Small promo tile | 440×280 | ⬜ Not made (optional) | `promo/tile-small.png` |
 | Marquee promo tile | 1400×560 | ⬜ Not made (optional) | `promo/tile-marquee.png` |
 
 ### Screenshots
-The same five shots as the Firefox listing, made from a made-up sample lesson by `scripts/store-shots/capture.mjs`. Captions are in `FIREFOXSTORE.md` ("Media: screenshots"). The Chrome Web Store takes up to five.
+From 1.14.0 the Chrome listing uses `docs/images/store/1.14.0/`: Julian's captures of a real CSP lesson (U1L7 AI Lab) in his sandbox lesson, captioned, with his profile photo pixelated. Fine for a code.org-private listing; switch back to the sample-lesson set if the listing goes public. The older five (made from a made-up sample lesson by `scripts/store-shots/capture.mjs`, captions in `FIREFOXSTORE.md`) stay for the Firefox listing. The Chrome Web Store takes up to five.
 
 ## Permissions justification
 
