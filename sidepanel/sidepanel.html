@@ -15,7 +15,47 @@
             <h1>Lesson Studio</h1>
             <p id="lesson-label" class="sub">No lesson imported yet</p>
           </div>
+          <!-- View menu: the popover sits right after its trigger, so browsers add no implicit aria-details. -->
+          <button
+            type="button"
+            id="view-trigger"
+            class="btn view-trigger"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            commandfor="view-menu"
+            command="toggle-popover"
+          >
+            View <span aria-hidden="true">▾</span>
+          </button>
+          <div id="view-menu" class="view-menu" popover="auto">
+            <div focusgroup="menu nomemory" aria-labelledby="view-trigger">
+              <button type="button" data-view="lesson">
+                <b>Lesson</b><span>The Level Builder lesson in front</span>
+              </button>
+              <button type="button" data-view="slides">
+                <b>Slides</b><span>The deck in front, in this window</span>
+              </button>
+              <button type="button" data-view="split">
+                <b>Split view</b
+                ><span>Slides and lesson side by side in this window</span>
+              </button>
+              <button type="button" data-view="windows">
+                <b>Two windows</b
+                ><span
+                  >Slides on the left half of the screen, lesson on the
+                  right</span
+                >
+              </button>
+            </div>
+            <p id="view-note" class="view-note" hidden></p>
+          </div>
         </div>
+        <p
+          id="view-msg"
+          class="msg view-msg"
+          role="status"
+          aria-live="polite"
+        ></p>
         <div
           id="tablist"
           class="tablist"
@@ -343,12 +383,9 @@
                 save
               </h2>
               <p id="save-target" class="save-target" hidden></p>
-              <button type="button" id="btn-side-by-side" class="btn" disabled>
-                Put the slides and lesson side by side
-              </button>
               <p class="muted">
-                Opens the deck in a window on the left half of the screen and
-                the Level Builder lesson on the right, to compare them.
+                To compare the slides with the editor, use
+                <b>View</b> at the top of this panel.
               </p>
               <p class="muted">
                 Lesson Studio tries the changes in the open editor, puts it back
