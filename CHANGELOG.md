@@ -16,6 +16,7 @@ Release steps: bump `manifest.json`, update the privacy page (`docs/privacy/inde
 - The review says "Replace Overview" (or Student Overview, Purpose, Preparation, Assessment Opportunities) when saving would put imported text in place of text the lesson already has, and "Add …" when the field was empty. A red box lists the replaced fields, with the current and new text to compare.
 - The Save step says saving changes the lesson right away. The "Kept from the lesson" note no longer says Lesson Studio deletes nothing; it says it doesn't delete activities, sections, callouts or level links.
 - The Notion field says that without a Notion page, the lesson keeps the overviews, purpose and prep it has in Level Builder.
+- Check's "Things to look at" no longer says "teacherOverview is missing. Add or explicitly review this field." It now says the import has no Overview (or Student Overview, Preparation), so the lesson keeps what Level Builder has, and that importing the Notion page fills it in.
 - Install guide in the team zip (`docs/INSTALL-team.txt`): Firefox users install from the [Firefox Add-ons store](https://addons.mozilla.org/en-US/firefox/addon/lesson-studio/) instead of a file in the zip, and the Import step describes the link fields from 1.9.0 (paste a link or let Lesson Studio fill it in from an open tab) instead of the old "Import the open …" buttons. No code changes.
 
 ## [1.9.1] - 2026-11-29
