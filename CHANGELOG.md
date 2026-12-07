@@ -6,6 +6,31 @@ Release steps: bump `manifest.json`, update the privacy page (`docs/privacy/inde
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-06
+
+### Added
+- **Put the changes in the editor** (Save step) is now the main way to save. Lesson Studio fills the open Level Builder editor with the reviewed changes and stops. Nothing is saved: compare the editor with the slides, then click Level Builder's own **Save and Keep Editing**, or click **Put the editor back** to undo the fill. **Check my save** then reads the saved lesson and says whether it matches the review, or lists what differs.
+- Put the editor back refuses once Level Builder has saved a change to the lesson, and points to Check my save instead.
+
+### Changed
+- Lesson Studio's own save moved under "Or let Lesson Studio save for you", with its warning and confirm box. It works as before.
+- While the editor is filled, Prepare changes and Lesson Studio's own save are locked, so the fill can't be stacked or saved twice.
+
+## [1.12.0] - 2026-12-04
+
+### Added
+- **Put the slides and lesson side by side** (Save step): opens the imported deck in a window on the left half of the screen and the Level Builder lesson on the right, so the slides can be compared with the editor. A deck tab in the lesson's window moves to its own window; a closed deck opens from its link. It only moves and resizes windows, and needs no new permission.
+
+### Changed
+- Each section change in the review names the slide it came from ("· slide 4"), for updated sections, added sections and added callouts.
+
+## [1.11.0] - 2026-12-04
+
+### Changed
+- Each Say in the speaker notes becomes its own section with **Remarks** ticked, holding only the words the teacher says (no icon, no "Say:" label), as the lesson plan page rule asks. A Say is a line that starts with 🎙️ or with a plain "Say:" label (bold or not); "Say" without a colon is ordinary text. The next tagged or labeled line (☑️ Do This, 💬 Discuss, a plain "Do This:" and so on) starts a new section. The slide's title and minutes stay on its first section, and if the notes open with a Say, the Say fills that titled section. Callouts and level links stay with the slide's last section. Check shows these sections as "Remarks" with "Remarks ticked".
+- Sections split off at a Say have no title by design, so they don't count toward the "no Title (N minutes) line" warning.
+- Because Level Builder sections are matched by position, importing onto a lesson saved before this version moves section text down where Say sections are added. The review lists every section it updates.
+
 ## [1.10.0] - 2026-12-04
 
 ### Fixed

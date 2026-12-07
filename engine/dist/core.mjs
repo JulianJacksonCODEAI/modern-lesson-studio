@@ -34,6 +34,45 @@ export function convertNotes(input) {
   text = text.replace(/^(Level \d+:)(.*)$/gm, '- **$1**$2');
   return {text: text.trim(), changes};
 }
+// Splits a slide's notes at each Say: a line that starts with 🎙️ (with or without "Say:") or with a plain "Say:"
+// label (tester feedback, 2026-12-06: decks write "Say:" without the icon). A Say runs until the next line that
+// starts with a speaker-note tag (🎯 💬 💡 ☑️ 📄 🔁 💻, or a plain "Do This:", "Discuss:" and so on) or another Say.
+// Its text drops the icon and the "Say:" label. "Say" without a colon is ordinary text.
+const TAG_LINE =
+    /^\s*(?:🎯|💬|💡|☑|📄|🔁|💻|🎙|🎤|(?:\*\*)?(?:Goal of this activity|Discussion Goal|Do This|Discuss|Distribute|Circulate|Transition)(?:\*\*)?\s*:)/iu,
+  SAY_LINE =
+    /^\s*(?:(?:🎙|🎤)️?\s*(?:(?:\*\*)?Say\b(?:\*\*)?\s*:?(?:\*\*)?)?|(?:\*\*)?Say(?:\*\*)?\s*:(?:\*\*)?)\s*/iu;
+export function splitSay(text) {
+  const parts = [];
+  let current = null;
+  const close = () => {
+    if (current) {
+      current.text = current.lines.join('\n').trim();
+      delete current.lines;
+      if (current.text) {
+        parts.push(current);
+      }
+    }
+    current = null;
+  };
+  for (const line of String(text || '')
+    .replace(/\r\n/g, '\n')
+    .split('\n')) {
+    const say = line.match(SAY_LINE);
+    if (say) {
+      close();
+      current = {say: true, lines: [line.slice(say[0].length)]};
+    } else if (current?.say && TAG_LINE.test(line)) {
+      close();
+      current = {say: false, lines: [line]};
+    } else {
+      current ??= {say: false, lines: []};
+      current.lines.push(line);
+    }
+  }
+  close();
+  return parts;
+}
 export function validateSource(x) {
   if (!x || typeof x.title !== 'string' || !x.title.trim()) {
     throw Error('Provide a lesson title.');
@@ -137,14 +176,14 @@ export function generate(source) {
       notes = notes.slice(heading[0].length).trim();
     }
     const pieces = notes.split(
-        /^(Teaching Tip|Content Corner|Discussion Goal|Assessment Opportunity|Ethics Opportunity)\s*$/m
-      ),
-      converted = convertNotes(pieces[0]);
-    const callouts = [];
+      /^(Teaching Tip|Content Corner|Discussion Goal|Assessment Opportunity|Ethics Opportunity)\s*$/m
+    );
+    const callouts = [],
+      calloutChanges = [];
     for (let i = 1; i < pieces.length; i += 2) {
       const c = convertNotes(pieces[i + 1] || '');
       callouts.push({type: pieces[i], body: c.text});
-      converted.changes.push(...c.changes);
+      calloutChanges.push(...c.changes);
     }
     const progression = structuredClone(
       source.levelAssociations?.[slide.id] || null
@@ -154,19 +193,37 @@ export function generate(source) {
         `Slide ${slide.number}: transition text needs confirmed level associations.`
       );
     }
-    sections.push({
-      id: slide.id,
-      activityId: current.id,
-      slide: slide.number,
-      title,
-      duration,
-      body: converted.text,
-      remarks: false,
-      callouts,
-      progression,
-      sourceNotes: slide.notes,
-      changes: converted.changes,
+    // A 🎙️ Say becomes its own section with Remarks ticked, holding only the words (levelbuilder-speaker-notes
+    // rule, 2026-10-27). The slide's title and minutes go on its first section; if the notes open with a Say,
+    // the Say fills that titled section. Callouts and level links stay with the slide's last section.
+    const parts = splitSay(pieces[0]);
+    if (!parts.length) {
+      parts.push({say: false, text: ''});
+    }
+    const made = parts.map((part, i) => {
+      const converted = convertNotes(part.text);
+      return {
+        id: i ? `${slide.id}#${i + 1}` : slide.id,
+        activityId: current.id,
+        slide: slide.number,
+        part: i,
+        title: i ? '' : title,
+        duration: i ? null : duration,
+        body: converted.text,
+        remarks: part.say,
+        callouts: [],
+        progression: null,
+        sourceNotes: part.text,
+        changes: converted.changes,
+      };
     });
+    const last = made.at(-1);
+    last.callouts = callouts;
+    last.progression = progression;
+    last.changes.push(...calloutChanges);
+    // Level-link requests read the notes of the section that holds the links: the whole slide's notes.
+    last.sourceNotes = slide.notes;
+    sections.push(...made);
   }
   for (const a of activities) {
     const subtotal = sections

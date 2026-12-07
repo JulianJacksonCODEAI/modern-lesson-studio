@@ -135,10 +135,11 @@ export function renderLesson(container, lesson, onReport) {
       )
     );
     for (const s of sections) {
-      const label = `Section: ${s.title || 'Untitled section'}`;
+      const label = `Section: ${s.title || (s.remarks ? 'Remarks' : 'Untitled section')}`;
       const meta = [
         `Slide ${s.slide}`,
         s.duration != null ? `${s.duration} minutes` : null,
+        s.remarks ? 'Remarks ticked' : null,
       ]
         .filter(Boolean)
         .join(' · ');
@@ -146,8 +147,9 @@ export function renderLesson(container, lesson, onReport) {
         heading: 'h4',
         className: 'section',
         meta,
-        // Matches the grouped "no Title (N minutes) line" warning above the lesson.
-        tag: String(s.title || '').trim() ? '' : 'No title line',
+        // Matches the grouped "no Title (N minutes) line" warning above the lesson. Sections split off at a
+        // Say line have no title by design.
+        tag: s.part || String(s.title || '').trim() ? '' : 'No title line',
         resources: records,
       });
       for (const c of s.callouts || []) {
@@ -202,20 +204,41 @@ const beforeAfter = ({field, before, after}) =>
     el('p', {className: 'replaced-text', textContent: String(after ?? '')})
   );
 
+// (activity index, section index) → the slide that section came from. Level Builder sections are matched to the
+// draft's by position, so a review change at that position comes from this slide.
+export function slideFinder(lesson) {
+  const at = new Map();
+  (lesson?.activities || []).forEach((activity, ai) =>
+    (lesson.sections || [])
+      .filter(s => s.activityId === activity.id)
+      .forEach((s, si) => at.set(ai + ':' + si, s.slide))
+  );
+  return (ai, si) => at.get(ai + ':' + si) ?? null;
+}
+
 export function renderReview(
   container,
   review,
-  {protectedLesson = false, leftover = [], kept = []} = {}
+  {protectedLesson = false, leftover = [], kept = [], slideAt = () => null} = {}
 ) {
   const counts = review.expectedCounts || {};
   const lines = [],
     replaced = [];
+  const fromSlide = (ai, si) => {
+    const slide =
+      Number.isInteger(ai) && Number.isInteger(si) ? slideAt(ai, si) : null;
+    return slide == null ? '' : ` · slide ${slide}`;
+  };
   for (const c of review.fieldChanges || []) {
     const field =
       c.path?.length === 1 ? LESSON_TEXT_LABELS[c.path[0]] : undefined;
     if (!field) {
+      const p = c.path || [];
       lines.push(
-        `Update ${c.label || c.path?.join(' / ') || 'a lesson field'}`
+        `Update ${c.label || p.join(' / ') || 'a lesson field'}` +
+          (p[0] === 'activities' && p[2] === 'activitySections'
+            ? fromSlide(p[1], p[3])
+            : '')
       );
     } else if (String(c.before ?? '').trim()) {
       lines.push(`Replace ${field}`);
@@ -228,10 +251,14 @@ export function renderReview(
     lines.push(`Add activity “${c.activity?.name}”`);
   }
   for (const c of review.sectionAdditions || []) {
-    lines.push(`Add section “${c.section?.name || 'Untitled'}” (${c.label})`);
+    lines.push(
+      `Add section “${c.section?.name || 'Untitled'}” (${c.label}${fromSlide(c.activityIndex, c.sectionIndex)})`
+    );
   }
   for (const c of review.calloutAdditions || []) {
-    lines.push(`Add ${c.tip?.type || 'callout'} (${c.label})`);
+    lines.push(
+      `Add ${c.tip?.type || 'callout'} (${c.label}${fromSlide(c.activityIndex, c.sectionIndex)})`
+    );
   }
   for (const c of review.changes || []) {
     if (c.addLevels?.length) {

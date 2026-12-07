@@ -290,3 +290,29 @@ test('a level group title is used for an empty group', () => {
     'Check for Understanding'
   );
 });
+
+test('a slide split at its Say lines asks for its levels once, on its last section', () => {
+  const notes =
+    'Plan (10 minutes)\nSay: Go on.\nDo This: Go to Lesson 2, Levels 3-4.';
+  const requests = levelRequests({
+    sections: [
+      {
+        id: 'c',
+        slide: 3,
+        part: 0,
+        title: 'Plan',
+        sourceNotes: 'Lesson 2, Level 3',
+      },
+      {id: 'c#2', slide: 3, part: 1, title: '', sourceNotes: notes},
+      {
+        id: 'local',
+        title: 'Added',
+        sourceNotes: 'Added locally; no source slide.',
+      },
+    ],
+  });
+  assert.deepEqual(
+    requests.map(r => [r.sectionId, r.slide, r.numbers]),
+    [['c#2', 3, [3, 4]]]
+  );
+});

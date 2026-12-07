@@ -2,7 +2,8 @@
 // Builds the same IO the prototype's reviewed-transfer screen (dist/workflow-app.mjs, makeIO + sharedIO) uses,
 // without its DOM, so the side panel can run:
 //   check shared records → (user: Skip or Add each missing one) → create the added ones → bind
-//   → prepare (rehearse + restore) → approve → save once → readback.
+//   → prepare (rehearse + restore) → approve → save once → readback,
+//   or → prepare → fill the editor and stop → the author saves in Level Builder → readback (fill-and-stop.mjs).
 // Saves go through the prototype's runApprovedSave: receipt before dispatch, never resent, independent readback.
 // Shared-record creation goes through executeSharedReview: attempt stored before the only POST, never retried.
 import {clone, digest} from './dist/transfer-core.mjs';
@@ -31,6 +32,7 @@ import {
   bindSharedRecords,
 } from './dist/shared-records.mjs';
 import {SANDBOX} from './dist/core.mjs';
+import * as fill from './fill-and-stop.mjs';
 import {
   sharedCandidates,
   withoutCandidates,
@@ -396,6 +398,11 @@ export function createSession({
             'This lesson already has a save attempt in this run. Use Check again.'
           );
         }
+        if (state.filled) {
+          throw Error(
+            'The changes are in the editor. Save them in Level Builder and use Check my save, or put the editor back first.'
+          );
+        }
         const io = await makeIO();
         const candidates = sharedCandidates(pkg.lesson);
         const check = state.sharedCheck?.items || [];
@@ -498,6 +505,11 @@ export function createSession({
         if (!state.job) {
           throw Error('Prepare the review first.');
         }
+        if (state.filled) {
+          throw Error(
+            'The changes are already in the editor. Save them with Level Builder’s Save and Keep Editing button, then use Check my save.'
+          );
+        }
         requireOwnership();
         await showEditor();
         const io = await makeIO();
@@ -521,9 +533,67 @@ export function createSession({
         }
         return state.receipt;
       }),
+    // Fill and stop: the prepared changes go into the open editor, unsaved. The author saves in Level Builder.
+    fillEditor: () =>
+      locked(async () => {
+        if (!state.job) {
+          throw Error('Prepare the changes first.');
+        }
+        if (state.receipt?.attempted || state.filled) {
+          throw Error(
+            'The changes are already in the editor. Use Check my save, or put the editor back.'
+          );
+        }
+        requireOwnership();
+        await showEditor();
+        state.filled = await fill.fillEditor(state.job, await makeIO());
+        state.needsRecovery = false;
+        persist();
+        return state.filled;
+      }),
+    // Readback only: did the author's save in Level Builder match the reviewed changes?
+    checkMySave: () =>
+      locked(async () => {
+        if (!state.filled || !state.job) {
+          throw Error('Put the changes in the editor first.');
+        }
+        const result = await fill.checkUserSave(state.job, await makeIO());
+        if (result.attempted) {
+          state.receipt = result;
+          persist();
+        }
+        return result;
+      }),
+    // Takes the filled changes out of the editor again, while nothing has been saved.
+    putBack: () =>
+      locked(async () => {
+        if (!state.filled || state.receipt?.attempted) {
+          throw Error(
+            'There are no unsaved changes from Lesson Studio to take out.'
+          );
+        }
+        await showEditor();
+        await fill.putEditorBack(
+          state.job,
+          state.checkpoint?.stage,
+          await makeIO()
+        );
+        delete state.filled;
+        delete state.job;
+        state.needsRecovery = false;
+        persist();
+      }),
     // Readback only. Never sends a save.
     checkAgain: () =>
       locked(async () => {
+        if (state.receipt?.kind === 'user-save-check') {
+          const result = await fill.checkUserSave(state.job, await makeIO());
+          if (result.attempted) {
+            state.receipt = result;
+            persist();
+          }
+          return state.receipt;
+        }
         const io = await makeIO();
         const receipt = await io.loadReceipt(
           await saveRequestDigest(state.job.review)
@@ -547,6 +617,7 @@ export function createSession({
         );
         state.needsRecovery = false;
         delete state.job;
+        delete state.filled;
         persist();
       }),
     reset() {
@@ -567,6 +638,7 @@ export function createSession({
         levelsToCopy: state.levelsToCopy,
         objectivesNotCopied: state.objectivesNotCopied,
         frontMatterKept: state.frontMatterKept,
+        filled: state.filled,
       });
     },
   };

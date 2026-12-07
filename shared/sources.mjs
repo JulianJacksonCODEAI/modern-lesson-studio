@@ -129,7 +129,7 @@ export function buildLesson(imports) {
     );
   // One grouped line, not one per slide; each section card also carries a "No title line" tag.
   const untitledSlides = (lesson.sections || [])
-    .filter(s => !String(s.title || '').trim())
+    .filter(s => !s.part && !String(s.title || '').trim())
     .map(s => s.slide);
   const untitled = !untitledSlides.length
     ? []
