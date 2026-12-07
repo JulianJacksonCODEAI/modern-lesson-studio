@@ -370,25 +370,62 @@
               <div id="skipped-out"></div>
               <div id="review-out"></div>
               <div id="approve-box" hidden>
-                <p class="warn">
-                  Saving changes the lesson in Level Builder right away. Read
-                  the list of changes above first.
-                </p>
-                <label class="check"
-                  ><input type="checkbox" id="approve" /> I checked these
-                  changes. Save them to this lesson once.</label
-                >
-                <button
-                  type="button"
-                  id="btn-save"
-                  class="btn primary commit"
-                  disabled
-                >
-                  Save to Level Builder
+                <button type="button" id="btn-fill" class="btn primary">
+                  Put the changes in the editor
                 </button>
+                <p class="muted">
+                  Nothing is saved. Compare the editor with the slides, then
+                  click Save and Keep Editing in Level Builder to keep the
+                  changes, or put the editor back.
+                </p>
+                <details id="save-for-me">
+                  <summary>Or let Lesson Studio save for you</summary>
+                  <p class="warn">
+                    Saving changes the lesson in Level Builder right away. Read
+                    the list of changes above first.
+                  </p>
+                  <label class="check"
+                    ><input type="checkbox" id="approve" /> I checked these
+                    changes. Save them to this lesson once.</label
+                  >
+                  <button
+                    type="button"
+                    id="btn-save"
+                    class="btn commit"
+                    disabled
+                  >
+                    Save to Level Builder
+                  </button>
+                </details>
                 <p id="expiry" class="muted" aria-live="off">
                   The review expires 10 minutes after it's prepared.
                 </p>
+              </div>
+              <div id="filled-box" hidden>
+                <p class="ok-text">
+                  The changes are in the Level Builder editor. They aren't
+                  saved.
+                </p>
+                <ol class="filled-steps">
+                  <li>Compare the editor with the slides.</li>
+                  <li>
+                    To keep the changes, click Save and Keep Editing in Level
+                    Builder, then Check my save.
+                  </li>
+                  <li>To throw them away, click Put the editor back.</li>
+                </ol>
+                <div class="row wrap">
+                  <button
+                    type="button"
+                    id="btn-check-my-save"
+                    class="btn primary"
+                  >
+                    Check my save
+                  </button>
+                  <button type="button" id="btn-put-back" class="btn">
+                    Put the editor back
+                  </button>
+                </div>
               </div>
             </section>
 

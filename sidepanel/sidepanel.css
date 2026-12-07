@@ -526,6 +526,28 @@ main {
   padding-top: 10px;
   border-top: 1px solid var(--border);
 }
+#save-for-me {
+  display: grid;
+  gap: 8px;
+}
+#save-for-me summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+#save-for-me[open] summary {
+  margin-bottom: 4px;
+}
+#filled-box {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.filled-steps {
+  margin: 0;
+  padding-left: 1.2rem;
+}
 #expiry[data-kind='warn'] {
   color: var(--warn);
   font-weight: 600;
