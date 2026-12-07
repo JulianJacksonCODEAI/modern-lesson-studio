@@ -6,6 +6,14 @@ Release steps: bump `manifest.json`, update the privacy page (`docs/privacy/inde
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-04
+
+### Added
+- **Put the slides and lesson side by side** (Save step): opens the imported deck in a window on the left half of the screen and the Level Builder lesson on the right, so the slides can be compared with the editor. A deck tab in the lesson's window moves to its own window; a closed deck opens from its link. It only moves and resizes windows, and needs no new permission.
+
+### Changed
+- Each section change in the review names the slide it came from ("· slide 4"), for updated sections, added sections and added callouts.
+
 ## [1.11.0] - 2026-12-04
 
 ### Changed
