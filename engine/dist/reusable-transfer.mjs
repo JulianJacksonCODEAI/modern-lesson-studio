@@ -66,18 +66,29 @@ export function assertCleanSavedBaseline(editor, saved) {
         compare(a[k], b[k], [...path, k]);
       }
     } else {
-      differences.push(path.join(' / '));
+      /* AntiGrav (report 2026-12-09): say which item and which side, counting from 1 like Level Builder. */
+      const where = path
+        .map(k => (/^\d+$/.test(String(k)) ? Number(k) + 1 : k))
+        .join(' / ');
+      differences.push(
+        where +
+          (a === undefined
+            ? ' (only in the saved lesson)'
+            : b === undefined
+              ? ' (only in the editor, not saved yet)'
+              : '')
+      );
     }
   };
   compare(current.lesson, baseline.lesson);
   if (differences.length) {
     throw Error(
-      'The editor has unsaved differences at: ' +
+      'The Level Builder editor has unsaved changes at: ' +
         differences.slice(0, 8).join('; ') +
         (differences.length > 8
           ? '; and ' + (differences.length - 8) + ' more'
           : '') +
-        '. No staging was attempted. Download the report before changing or reloading the lesson.'
+        '. Nothing was changed. In Level Builder, save the lesson (or reload the page to drop those changes), then click Prepare changes again.'
     );
   }
   const settings = {

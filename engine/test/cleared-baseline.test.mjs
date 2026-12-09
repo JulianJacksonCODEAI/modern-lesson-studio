@@ -115,13 +115,13 @@ test('cleared baseline retains real edits and reports their exact semantic locat
     ],
     [
       e => (e.live.activities[0].name = 'Outside activity'),
-      'activities / 0 / title',
+      'activities / 1 / title',
     ],
     [
       e =>
         (e.live.activities[0].activitySections[0].description =
           'Outside guidance'),
-      'activities / 0 / sections / 0 / body',
+      'activities / 1 / sections / 1 / body',
     ],
     [
       e =>
@@ -129,8 +129,13 @@ test('cleared baseline retains real edits and reports their exact semantic locat
           type: 'teachingTip',
           markdown: 'Outside callout',
         }),
-      'activities / 0 / sections / 0 / callouts / 0',
+      'activities / 1 / sections / 1 / callouts / 1 (only in the editor, not saved yet)',
     ],
+    [
+      e => e.live.activities.push(structuredClone(e.live.activities[0])),
+      'activities / 2 (only in the editor, not saved yet)',
+    ],
+    [e => e.live.activities.pop(), 'activities / 1 (only in the saved lesson)'],
   ]) {
     const {saved, editor} = cleared();
     change(editor);
