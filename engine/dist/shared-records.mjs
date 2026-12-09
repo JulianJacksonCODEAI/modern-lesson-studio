@@ -1,5 +1,6 @@
 import {clone, canonical, digest, packageProblems} from './transfer-core.mjs';
 import {validDestination} from './destination.mjs';
+import {vocabularyParts} from './source-imports.mjs';
 const resourceFields = ['name', 'type', 'audience', 'url'];
 export function sharedMeaning(kind, record) {
   return kind === 'resources'
@@ -15,11 +16,11 @@ export function sharedIntent(kind, value) {
     throw Error('Unknown shared record kind.');
   }
   if (kind === 'vocabularies' && typeof value === 'string') {
-    const split = value.indexOf(': ');
-    if (split < 1) {
+    const parts = vocabularyParts(value);
+    if (!parts) {
       throw Error('New vocabulary needs a word and definition.');
     }
-    value = {word: value.slice(0, split), definition: value.slice(split + 2)};
+    value = parts;
   }
   const content = sharedMeaning(kind, value),
     label = kind === 'resources' ? content.name : content.word;

@@ -356,6 +356,21 @@ const fields = {
   'resource links': 'resources',
   course: 'course',
 };
+// Splits a vocabulary line into word and definition at the first ": ", " - ", " – " or " — "
+// (Notion pages write "program - A program is …"). Hyphens inside a word ("well-known") don't split.
+export function vocabularyParts(value) {
+  const m = String(value)
+    .trim()
+    // A bold word ("**program** - …" or "**program:** …") loses its bold.
+    .replace(/^(\*\*|__)(.+?)(:?)\1/, '$2$3')
+    .match(/^(.+?)(?:\s*:\s+|\s+-\s+|\s*[–—]\s*)(\S[\s\S]*)$/);
+  if (!m) {
+    return null;
+  }
+  const word = m[1].trim(),
+    definition = m[2].trim();
+  return word && definition ? {word, definition} : null;
+}
 export function notionMarkdown(markdown) {
   if (markdown.length > 2_000_000) {
     throw Error('Brief must be smaller than 2 MB.');
@@ -383,6 +398,13 @@ export function notionMarkdown(markdown) {
             .split('\n')
             .map(s => s.replace(/^\s*(?:[-*+] |\d+[.)] )/, '').trim())
             .filter(s => s && !/^Students will be able to:?$/i.test(s));
+      if (key === 'vocabulary') {
+        // Level Builder vocabulary is "word: definition"; Notion pages often use a dash.
+        result.fields.vocabulary = result.fields.vocabulary.map(s => {
+          const parts = vocabularyParts(s);
+          return parts ? parts.word + ': ' + parts.definition : s;
+        });
+      }
     } else if (key === 'resources') {
       const resources = [];
       let audience = 'Student';
@@ -448,7 +470,8 @@ export function notionMarkdown(markdown) {
         lines.push(label);
         continue;
       }
-      if (key && heading[1].length > keyDepth) {
+      // Vocabulary is a flat list: any later heading ends it.
+      if (key && key !== 'vocabulary' && heading[1].length > keyDepth) {
         lines.push(line);
         continue;
       }
@@ -459,6 +482,12 @@ export function notionMarkdown(markdown) {
         result.warnings.push('Unmapped brief heading: ' + label);
         continue;
       }
+    }
+    // A quote, callout or toggle (the page export writes "> Lesson Outline") ends the vocabulary list.
+    if (key === 'vocabulary' && /^\s*>/.test(line)) {
+      flush();
+      key = null;
+      continue;
     }
     if (key) {
       lines.push(line);

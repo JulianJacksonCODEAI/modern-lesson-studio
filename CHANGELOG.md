@@ -6,6 +6,11 @@ Release steps: bump `manifest.json`, update the privacy page (`docs/privacy/inde
 
 ## [Unreleased]
 
+## [1.14.3] - 2026-12-09
+
+### Fixed
+- Vocabulary from a Notion page written as "word - definition" (also with an en dash, em dash or colon) is now split into word and definition. Before, Save → Check resources showed "Can't be added automatically (New vocabulary needs a word and definition.)" for each word, because only "word: definition" was understood. Hyphens inside a word ("if-then") don't split.
+- The Notion vocabulary list now ends at the next heading or at a callout or toggle line (">"). Before, the toggles after the list ("Lesson Outline", "Level Progression") were read as vocabulary words. Seen on "Lesson SC2.1 Making Sprites Talk".
 ## [1.14.2] - 2026-12-09
 
 ### Fixed
