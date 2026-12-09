@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {notionMarkdown, vocabularyParts} from '../dist/source-imports.mjs';
+import {
+  notionMarkdown,
+  shortDefinition,
+  vocabularyParts,
+} from '../dist/source-imports.mjs';
 import {sharedIntent} from '../dist/shared-records.mjs';
 
 // The page export of "Lesson SC2.1 Making Sprites Talk" (2026-12-09): a dash between word and
@@ -22,10 +26,48 @@ const sc2 = [
 
 test('Notion vocabulary written "word - definition" becomes "word: definition"', () => {
   assert.deepEqual(notionMarkdown(sc2).fields.vocabulary, [
-    'program: A program is a set of instructions that a computer follows.',
-    'sprite: A sprite is a character or object in a program that code can control.',
-    'event: An event is an action, like a click, that makes the blocks under it run.',
+    'program: A set of instructions that a computer follows.',
+    'sprite: A character or object in a program that code can control.',
+    'event: An action, like a click, that makes the blocks under it run.',
   ]);
+});
+
+test('a definition that repeats the word is shortened, with a note', () => {
+  const brief = notionMarkdown(sc2);
+  assert.ok(
+    brief.warnings.includes(
+      'Vocabulary "program": definition shortened to "A set of instructions that a computer follows." to match Level Builder style.'
+    )
+  );
+  assert.equal(
+    brief.warnings.filter(w => /definition shortened/.test(w)).length,
+    3
+  );
+  for (const [word, definition, expected] of [
+    [
+      'Sprites',
+      'Sprites are the characters in a program.',
+      'The characters in a program.',
+    ],
+    ['loop', 'The loop is a block that repeats.', 'A block that repeats.'],
+    ['C++', 'C++ is a programming language.', 'A programming language.'],
+    // Kept: already Level Builder style, or "is" isn't followed by a, an or the.
+    ['loop', 'A block that repeats code.', 'A block that repeats code.'],
+    [
+      'event',
+      'An event is when something happens.',
+      'An event is when something happens.',
+    ],
+    [
+      'data',
+      'A database is a store of data.',
+      'A database is a store of data.',
+    ],
+  ]) {
+    assert.equal(shortDefinition(word, definition), expected, definition);
+  }
+  const plain = notionMarkdown('## Vocabulary\n- loop: A block that repeats.');
+  assert.deepEqual(plain.warnings, []);
 });
 
 test('Notion vocabulary stops at a callout or toggle line', () => {

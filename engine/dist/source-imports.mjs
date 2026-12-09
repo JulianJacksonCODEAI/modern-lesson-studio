@@ -371,6 +371,21 @@ export function vocabularyParts(value) {
     definition = m[2].trim();
   return word && definition ? {word, definition} : null;
 }
+// Level Builder definitions start "A …" or "An …", not by repeating the word:
+// "A program is a set of instructions" becomes "A set of instructions".
+// Only trims when what follows "is/are" starts with a, an or the.
+export function shortDefinition(word, definition) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+    m = definition.match(
+      new RegExp(
+        '^(?:(?:a|an|the)\\s+)?' +
+          escaped +
+          '(?:e?s)?\\s+(?:is|are)\\s+((?:a|an|the)\\b[\\s\\S]+)$',
+        'i'
+      )
+    );
+  return m ? m[1][0].toUpperCase() + m[1].slice(1) : definition;
+}
 export function notionMarkdown(markdown) {
   if (markdown.length > 2_000_000) {
     throw Error('Brief must be smaller than 2 MB.');
@@ -402,7 +417,16 @@ export function notionMarkdown(markdown) {
         // Level Builder vocabulary is "word: definition"; Notion pages often use a dash.
         result.fields.vocabulary = result.fields.vocabulary.map(s => {
           const parts = vocabularyParts(s);
-          return parts ? parts.word + ': ' + parts.definition : s;
+          if (!parts) {
+            return s;
+          }
+          const definition = shortDefinition(parts.word, parts.definition);
+          if (definition !== parts.definition) {
+            result.warnings.push(
+              `Vocabulary "${parts.word}": definition shortened to "${definition}" to match Level Builder style.`
+            );
+          }
+          return parts.word + ': ' + definition;
         });
       }
     } else if (key === 'resources') {
