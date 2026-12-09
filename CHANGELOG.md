@@ -6,6 +6,14 @@ Release steps: bump `manifest.json`, update the privacy page (`docs/privacy/inde
 
 ## [Unreleased]
 
+## [1.14.2] - 2026-12-09
+
+### Fixed
+- Adding objectives failed on lessons that have levels ("Outside edits appeared while creating the objective"). A new objective row shows one level checkbox per lesson level, and the save engine counted those as outside edits. The engine now leaves the objectives table's controls out of its page-control check; objectives stay protected through their own text and level links, as before. Checked live on sandbox lesson 11.
+- Prepare failed on lessons with sections saved without Remarks ("Outside changes prevent level rehearsal cleanup"). Level Builder serializes such a section's remarks as `null` until its checkbox is touched, then `false`; putting the editor back looked like an outside edit. The editor reader now reads `null` as `false`, as the saved-lesson check already did. That cleanup message, and the staged level-link one, now name what differed.
+- Live test (2026-12-09, team build 1.14.2, sandbox lesson 11 with 4 levels, AI in Your Program Lesson 1 deck and Notion page): Prepare added the 3 Notion objectives, passed, and put the editor back exactly; nothing was saved.
+- When the editor has unsaved changes, the message now says where (counting from 1, as Level Builder does), whether the item is only in the editor or only in the saved lesson, and what to do: save or reload the lesson, then prepare again.
+
 ### Changed
 - Docs: the README and `CHROMEWEBSTORE.md` point Chrome users to the unlisted Chrome Web Store listing. No change to the extension itself.
 

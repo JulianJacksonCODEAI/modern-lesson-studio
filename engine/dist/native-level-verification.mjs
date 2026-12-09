@@ -39,6 +39,31 @@ import {
   unsupportedNativeTransferActions,
 } from './native-transfer-runner.mjs';
 
+/* AntiGrav: name what differed (up to six paths), so live failures can be diagnosed from the report alone. */
+export function differencePaths(a, b, limit = 6) {
+  const where = [];
+  const walk = (x, y, path) => {
+    if (where.length >= limit || canonical(x) === canonical(y)) {
+      return;
+    }
+    if (x && y && typeof x === 'object' && typeof y === 'object') {
+      for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) {
+        walk(x[k], y[k], path + '.' + k);
+      }
+    } else {
+      where.push(
+        path +
+          ': ' +
+          JSON.stringify(y ?? null).slice(0, 60) +
+          ' → ' +
+          JSON.stringify(x ?? null).slice(0, 60)
+      );
+    }
+  };
+  walk(a, b, 'editor');
+  return where.join('; ');
+}
+
 export async function recoverNativeLevelCheck(bridge, previous) {
   if (!previous?.initialCapture || !previous.plan) {
     throw Error('The original level rehearsal checkpoint is missing.');
@@ -207,7 +232,9 @@ export async function recoverNativeLevelCheck(bridge, previous) {
     }
     if (!known.includes(canonical(current))) {
       throw Error(
-        'Outside changes prevent automatic cleanup of the staged level links.'
+        'Outside changes prevent automatic cleanup of the staged level links (' +
+          differencePaths(current, previous.stagedCapture) +
+          ').'
       );
     }
   }
@@ -240,7 +267,11 @@ export async function recoverNativeLevelCheck(bridge, previous) {
     }
   }
   if (canonical(projection) !== canonical(initial)) {
-    throw Error('Outside changes prevent level rehearsal cleanup.');
+    throw Error(
+      'Outside changes prevent level rehearsal cleanup (' +
+        differencePaths(projection, initial) +
+        ').'
+    );
   }
   for (const op of [...operations].reverse()) {
     const [, ai, , si] = op.path,

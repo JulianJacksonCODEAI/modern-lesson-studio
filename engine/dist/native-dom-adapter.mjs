@@ -180,6 +180,16 @@ export async function nativeEditorBridge(request = {action: 'read'}) {
           hidden[key] = [];
         }
       }
+      /* AntiGrav (live test, 2026-12-09): a section saved without Remarks serializes remarks: null until
+      its checkbox is touched, then false. Both mean "off" (save-review already treats them alike), so read
+      null as false; otherwise restoring a section's checkbox looks like an outside edit. */
+      for (const activity of hidden.activities) {
+        for (const section of activity?.activitySections || []) {
+          if (section && section.remarks == null) {
+            section.remarks = false;
+          }
+        }
+      }
       let resources = [],
         vocabularies = [];
       try {
@@ -339,6 +349,11 @@ export async function nativeEditorBridge(request = {action: 'read'}) {
           node =>
             !managed.has(node) &&
             !node.closest('.uitest-activity-card') &&
+            /* AntiGrav (report 2026-12-09, lesson with levels): a new objective row adds one level checkbox per
+            lesson level and, in edit mode, a text box. Objectives are protected through protection.objectives
+            (description and scriptLevelIds), and an open edit is a blocker, so their table's controls stay out
+            of this list, as the table itself stays out of otherTables. */
+            !objectiveTables.some(t => t.contains(node)) &&
             !['hidden', 'password', 'file'].includes(node.type) &&
             !/(auth|token|secret|session|password)/i.test(node.name || '')
         )
