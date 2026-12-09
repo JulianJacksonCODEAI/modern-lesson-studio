@@ -4,7 +4,18 @@ LESSON STUDIO {VERSION}: HOW TO INSTALL
 Lesson Studio copies a lesson's Google Slides speaker notes and Notion page into
 a Level Builder lesson. It runs in Google Chrome, in the side panel.
 
-INSTALL (about 2 minutes)
+CHROME: INSTALL FROM THE CHROME WEB STORE (recommended)
+You don't need this zip. Lesson Studio is on the Chrome Web Store as an
+unlisted item, so you can only find it with this link:
+https://chromewebstore.google.com/detail/lesson-studio/jjigiopfcamaecolkchbdnohgaibeifh
+Sign in to Chrome with your code.org Google account, open the link and click
+"Add to Chrome". Chrome keeps it up to date for you. Then pin "Lesson Studio"
+from the puzzle-piece icon and click its icon to open the side panel.
+
+If you already loaded the zip version, remove it on chrome://extensions first,
+so you don't have two copies.
+
+INSTALL FROM THIS ZIP (other browsers, or if the store link doesn't work)
 1. Unzip this file. You get this guide and a folder named "lesson-studio".
    Move the "lesson-studio" folder somewhere it can stay, such as Documents.
    Chrome loads it from there, so don't delete or move it later.
@@ -45,6 +56,9 @@ Click "Report a problem" at the bottom of the side panel. Your report goes to
 the curriculum team with the details of your run filled in.
 
 UPDATING TO A NEW VERSION
+From the Chrome Web Store or Firefox Add-ons: nothing to do. The browser updates
+Lesson Studio for you.
+From the zip:
 1. Unzip the new version.
 2. Delete everything inside your existing "lesson-studio" folder, then copy in
    everything from the new "lesson-studio" folder. Keep the folder where it is.

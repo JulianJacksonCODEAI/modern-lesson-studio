@@ -4,7 +4,7 @@ A Chrome side panel that copies a lesson's Google Slides speaker notes and Notio
 
 ## Browsers
 
-- **Chromium** (Chrome, Edge, Brave, Arc, Opera): `build\team` and `build\full`. Load with **Load unpacked** on the browser's extensions page.
+- **Chromium** (Chrome, Edge, Brave, Arc, Opera): `build\team` and `build\full`. Load with **Load unpacked** on the browser's extensions page. The team build is **unlisted** on the Chrome Web Store (link only): https://chromewebstore.google.com/detail/lesson-studio/jjigiopfcamaecolkchbdnohgaibeifh. Upload `build\lesson-studio-chrome-store-<version>.zip` as a new version; `CHROMEWEBSTORE.md` has the listing text and steps.
 - **Firefox 140 or later:** `build\team-firefox` and `build\full-firefox`. For testing, use **about:debugging → This Firefox → Load Temporary Add-on** and choose the folder's `manifest.json`; it is removed when Firefox restarts. The team build is **listed** on Firefox Add-ons: https://addons.mozilla.org/en-US/firefox/addon/lesson-studio/. Upload `build\lesson-studio-team-firefox-<version>.zip` as a new version; `FIREFOXSTORE.md` has the listing text, screenshots, reviewer note and steps. Never sign or share `full-firefox`.
 
 ## Two builds
@@ -22,7 +22,7 @@ Build both (runs every test first, stops on any failure):
 
 Load one in Chrome: `chrome://extensions` → Developer mode → **Load unpacked** → choose `build\team` or `build\full`. Click the toolbar icon to open the side panel.
 
-**Sharing with the team:** share only `build\lesson-studio-team-<version>.zip`, for example in a view-only Google Drive folder. It holds the team build and install steps for teammates. `build\lesson-studio-full-<version>.zip` (the full build, made by the same build) goes only to Julian and Angi, in the Drive "Full" folder; never upload it to the Chrome Web Store. For the Chrome Web Store, upload `build\lesson-studio-chrome-store-<version>.zip` (the team build with `manifest.json` at the root); the store refuses the share zip.
+**Sharing with the team:** send Chrome users the Chrome Web Store link and Firefox users the Firefox Add-ons link; both update on their own. For other Chromium browsers, share only `build\lesson-studio-team-<version>.zip`, for example in a view-only Google Drive folder. It holds the team build and install steps for teammates. `build\lesson-studio-full-<version>.zip` (the full build, made by the same build) goes only to Julian and Angi, in the Drive "Full" folder; never upload it to the Chrome Web Store. For the Chrome Web Store, upload `build\lesson-studio-chrome-store-<version>.zip` (the team build with `manifest.json` at the root); the store refuses the share zip.
 
 ## Safety rules
 

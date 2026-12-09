@@ -97,7 +97,7 @@ https://julianjacksoncodeai.github.io/modern-lesson-studio/privacy/
 
 ## Distribution
 
-**Visibility:** Private, limited to the code.org Google Workspace domain (recommended). Only code.org staff can use Level Builder, so a public listing would offer the extension to people who can't use it. To publish privately, the developer account must belong to the code.org domain; otherwise use **Unlisted** and share the link.
+**Visibility:** **Unlisted** (live 2026-12-08). Only people with the link can find it: https://chromewebstore.google.com/detail/lesson-studio/jjigiopfcamaecolkchbdnohgaibeifh (item ID `jjigiopfcamaecolkchbdnohgaibeifh`). Only code.org staff can use Level Builder, so a public listing would offer the extension to people who can't use it. A private listing limited to the code.org Google Workspace domain needs a developer account in that domain.
 **Regions:** All regions
 
 ## Developer info
@@ -119,7 +119,7 @@ https://github.com/JulianJacksonCODEAI/modern-lesson-studio/issues
 | 1.1.0 | 2026-11-22 | Team build: Import → read-only Check → Save, with the prototype's tested save and readback; Report a problem. | Draft, not submitted |
 | 1.5.0 | 2026-11-23 | AI runs only on the user's computer (Gemini removed); security audit fixes. | Not submitted |
 | 1.6.0 | 2026-11-23 | Lesson data kept only for the browser session; reports filled on the form's page; accessibility and security audit fixes; save check accepts Level Builder's equivalent values. | Ready to submit after screenshots |
-| 1.14.0 | 2026-12-07 | View menu (Lesson, Slides, Split view, Two windows); fill the editor and let the author save; Say sections with Remarks ticked; front matter kept without a Notion page. First upload, as `lesson-studio-chrome-store-1.14.0.zip`. | Submitting |
+| 1.14.0 | 2026-12-07 | View menu (Lesson, Slides, Split view, Two windows); fill the editor and let the author save; Say sections with Remarks ticked; front matter kept without a Notion page. First upload, as `lesson-studio-chrome-store-1.14.0.zip`. | Submitted 2026-12-07; listing live (unlisted) 2026-12-08 |
 
 ## Review notes
 
