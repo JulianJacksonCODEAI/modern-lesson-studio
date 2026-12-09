@@ -6,6 +6,9 @@ Release steps: bump `manifest.json`, update the privacy page (`docs/privacy/inde
 
 ## [Unreleased]
 
+### Changed
+- Docs: the team install guide, README and `CHROMEWEBSTORE.md` point Chrome users to the unlisted Chrome Web Store listing. The zip stays for other Chromium browsers. No change to the extension itself.
+
 ## [1.14.1] - 2026-12-07
 
 ### Changed
