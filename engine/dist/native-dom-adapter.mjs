@@ -180,6 +180,16 @@ export async function nativeEditorBridge(request = {action: 'read'}) {
           hidden[key] = [];
         }
       }
+      /* AntiGrav (live test, 2026-12-09): a section saved without Remarks serializes remarks: null until
+      its checkbox is touched, then false. Both mean "off" (save-review already treats them alike), so read
+      null as false; otherwise restoring a section's checkbox looks like an outside edit. */
+      for (const activity of hidden.activities) {
+        for (const section of activity?.activitySections || []) {
+          if (section && section.remarks == null) {
+            section.remarks = false;
+          }
+        }
+      }
       let resources = [],
         vocabularies = [];
       try {
