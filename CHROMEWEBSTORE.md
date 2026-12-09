@@ -1,6 +1,6 @@
 # Chrome Web Store listing: Lesson Studio
 
-> Last updated: 2026-11-23, for version 1.6.0. Upload `build/lesson-studio-chrome-store-<version>.zip` only: the team build with `manifest.json` at the root. The team share zip (`lesson-studio-team-<version>.zip`) is refused, because its install guide sits outside the extension's folder. `build/full` and the full zip must never be uploaded.
+> Last updated: 2026-11-23, for version 1.6.0. Upload `build/lesson-studio-chrome-store-<version>.zip` only: the team build with `manifest.json` at the root. The store refuses a zip with files outside the extension's folder. `build/full` and the full zip must never be uploaded.
 
 ## Store listing
 

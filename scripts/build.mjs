@@ -200,56 +200,9 @@ for (const f of [...manifest.host_permissions]) {
   }
 }
 
-// ---- team zip to share (only if the team build passed its checks) ----
-let zipName = null;
-if (!problems.length) {
-  zipName = `lesson-studio-team-${manifest.version}.zip`;
-  const guide = fs
-    .readFileSync(path.join(root, 'docs', 'INSTALL-team.txt'), 'utf8')
-    .replaceAll('{VERSION}', manifest.version);
-  const entries = [
-    {
-      name: 'How to install Lesson Studio.txt',
-      data: Buffer.from(guide.replace(/\r?\n/g, '\r\n'), 'utf8'),
-    },
-    ...teamFiles.sort().map(f => ({
-      name: 'lesson-studio/' + f,
-      data: fs.readFileSync(path.join(out, 'team', f)),
-    })),
-  ];
-  const zip = writeZip(entries);
-  fs.writeFileSync(path.join(out, zipName), zip);
-  const back = readZip(fs.readFileSync(path.join(out, zipName)));
-  if (back.length !== entries.length) {
-    problems.push('Team zip: wrong number of files.');
-  }
-  if (!back.some(e => e.name === 'lesson-studio/manifest.json')) {
-    problems.push('Team zip: lesson-studio/manifest.json is missing.');
-  }
-  if (
-    JSON.parse(back.find(e => e.name === 'lesson-studio/manifest.json').data)
-      .version !== manifest.version
-  ) {
-    problems.push('Team zip: manifest version differs.');
-  }
-  for (const e of back) {
-    if (e.name.includes('\\')) {
-      problems.push('Team zip: backslash path ' + e.name);
-    }
-    if (/^lesson-studio\/advanced\//.test(e.name)) {
-      problems.push('Team zip: advanced file ' + e.name);
-    }
-  }
-  const info = JSON.parse(
-    back.find(e => e.name === 'lesson-studio/build-info.json').data
-  );
-  if (info.edition !== 'team') {
-    problems.push('Team zip: not the team edition.');
-  }
-}
-
 // ---- Chrome Web Store zip: the team build alone, manifest.json at the root ----
-// The store refuses a zip with files outside the manifest's folder, such as the team zip's install guide.
+// The team installs from the Chrome Web Store and Firefox Add-ons, so there is no team share zip.
+// The store refuses a zip with files outside the manifest's folder.
 let storeZipName = null;
 if (!problems.length) {
   storeZipName = `lesson-studio-chrome-store-${manifest.version}.zip`;
@@ -380,9 +333,6 @@ if (!problems.length) {
 
 console.log(`full: ${all.length + 2} files → build/full`);
 console.log(`team: ${teamFiles.length} files → build/team`);
-if (zipName) {
-  console.log(`share: build/${zipName} (team build + install guide)`);
-}
 if (storeZipName) {
   console.log(
     `chrome web store: build/${storeZipName} (team build, manifest at the root)`

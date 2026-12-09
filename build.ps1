@@ -1,8 +1,9 @@
 # Builds Chromium and Firefox editions after running every test. Stops on any failure.
 #   build\team, build\full                     Chromium (Chrome, Edge, Brave, Arc, Opera)
 #   build\team-firefox, build\full-firefox     Firefox
-#   build\lesson-studio-team-<v>.zip           share with the team (Chromium)
-#   build\lesson-studio-team-firefox-<v>.zip   Firefox team build (sign on addons.mozilla.org before sharing)
+#   build\lesson-studio-chrome-store-<v>.zip   upload to the Chrome Web Store (the team installs from the store)
+#   build\lesson-studio-team-firefox-<v>.zip   upload to Firefox Add-ons (the team installs from Add-ons)
+#   build\lesson-studio-full-<v>.zip           full build, Julian and Angi only (never a store)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 # Formatting and lint (code.org settings). Run `npm install` once first; `npm run format` fixes formatting.

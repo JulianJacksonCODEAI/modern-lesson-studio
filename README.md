@@ -22,7 +22,7 @@ Build both (runs every test first, stops on any failure):
 
 Load one in Chrome: `chrome://extensions` → Developer mode → **Load unpacked** → choose `build\team` or `build\full`. Click the toolbar icon to open the side panel.
 
-**Sharing with the team:** send Chrome users the Chrome Web Store link and Firefox users the Firefox Add-ons link; both update on their own. For other Chromium browsers, share only `build\lesson-studio-team-<version>.zip`, for example in a view-only Google Drive folder. It holds the team build and install steps for teammates. `build\lesson-studio-full-<version>.zip` (the full build, made by the same build) goes only to Julian and Angi, in the Drive "Full" folder; never upload it to the Chrome Web Store. For the Chrome Web Store, upload `build\lesson-studio-chrome-store-<version>.zip` (the team build with `manifest.json` at the root); the store refuses the share zip.
+**Sharing with the team:** the team installs only from the stores, which update on their own: the Chrome Web Store link for Chrome and other Chromium browsers, the Firefox Add-ons link for Firefox. There is no team share zip; install steps are in the Drive doc "Lesson Studio: How to Use It". Other Chromium browsers install from the Chrome Web Store: Edge after turning on **Allow extensions from other stores** (`edge://extensions`); Brave and Arc directly; Opera after adding Opera's **Install Chrome Extensions** add-on. `build\lesson-studio-full-<version>.zip` (the full build, made by the same build) goes only to Julian and Angi, in the Drive "Full" folder; never upload it to the Chrome Web Store. For the Chrome Web Store, upload `build\lesson-studio-chrome-store-<version>.zip` (the team build with `manifest.json` at the root).
 
 ## Safety rules
 
