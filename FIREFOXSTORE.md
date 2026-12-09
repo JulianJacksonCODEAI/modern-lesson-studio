@@ -1,7 +1,7 @@
 # Firefox Add-ons listing: Lesson Studio
 
 > Last updated: 2026-11-29, for version 1.9.1. Live listing: https://addons.mozilla.org/en-US/firefox/addon/lesson-studio/
-> Upload `build/lesson-studio-team-firefox-<version>.zip` only. Never upload `full-firefox`.
+> New versions go out automatically when a version tag is pushed (`RELEASING.md`). To upload by hand, use `build/lesson-studio-team-firefox-<version>.zip` only. Never upload `full-firefox`.
 > Listing text and release notes never name a course, unit or lesson. The screenshots use a made-up sample lesson.
 
 ## Where each piece goes
