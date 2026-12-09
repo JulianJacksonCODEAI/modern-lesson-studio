@@ -4,7 +4,7 @@ title: Lesson Studio privacy policy
 description: What Lesson Studio reads, stores and sends.
 ---
 
-*Last updated December 9, 2026 (version 1.14.2)*
+*Last updated December 9, 2026 (version 1.14.3)*
 
 Lesson Studio is a browser extension used by the Code.org CodeAI curriculum team. It copies a lesson's Google Slides speaker notes and Notion page into a Code.org Level Builder lesson.
 
