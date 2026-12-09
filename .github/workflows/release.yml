@@ -1,0 +1,112 @@
+# Sends a new version of the team build to the Chrome Web Store and Firefox Add-ons when a version tag
+# (vX.Y.Z) is pushed to a merge commit on main. Both stores still review it before users get it.
+# Setup (API keys as repository secrets) and the manual fallback: RELEASING.md.
+name: Release to stores
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version tag to release again, for example v1.14.3'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      # Store keys. A store whose keys are missing is skipped with a notice, so the workflow can be
+      # merged before the keys are set up.
+      CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+      CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+      CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Check the tag (vX.Y.Z on main, matching manifest.json)
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$TAG is not a vX.Y.Z tag."; exit 1; }
+          VERSION="${TAG#v}"
+          MANIFEST=$(node -p "require('./manifest.json').version")
+          [ "$VERSION" = "$MANIFEST" ] || { echo "::error::Tag $TAG does not match manifest.json version $MANIFEST."; exit 1; }
+          git fetch -q origin main
+          git merge-base --is-ancestor HEAD origin/main || { echo "::error::$TAG is not on main. Tag the merge commit."; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Install dev tools
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build (team, full, Chrome Web Store and Firefox zips)
+        run: node scripts/build.mjs
+
+      - name: Mozilla extension checker (team, Firefox)
+        run: npx -y web-ext@8 lint --source-dir build/team-firefox --warnings-as-errors
+
+      - name: Keep the built zips with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: lesson-studio-${{ env.VERSION }}
+          path: |
+            build/lesson-studio-chrome-store-${{ env.VERSION }}.zip
+            build/lesson-studio-team-firefox-${{ env.VERSION }}.zip
+          if-no-files-found: error
+
+      # The listing stays unlisted: publishing keeps the visibility set in the developer dashboard.
+      - name: Chrome Web Store - upload and submit for review
+        if: env.CWS_REFRESH_TOKEN != ''
+        env:
+          EXTENSION_ID: jjigiopfcamaecolkchbdnohgaibeifh
+          CLIENT_ID: ${{ env.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ env.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ env.CWS_REFRESH_TOKEN }}
+        run: npx -y chrome-webstore-upload-cli@3 upload --source "build/lesson-studio-chrome-store-${VERSION}.zip" --auto-publish
+
+      - name: Chrome Web Store - skipped
+        if: env.CWS_REFRESH_TOKEN == ''
+        run: echo "::notice::Chrome Web Store keys are not set up, so Chrome was skipped. See RELEASING.md."
+
+      # Release notes link to the public changelog. AMO notes must not name course units or lessons.
+      - name: Firefox Add-ons - submit the listed version for review
+        if: env.AMO_JWT_SECRET != ''
+        run: |
+          set -euo pipefail
+          node -e '
+            const v = process.env.VERSION;
+            const notes = "Fixes and improvements in version " + v + ". Full list of changes: https://github.com/" +
+              process.env.GITHUB_REPOSITORY + "/blob/v" + v + "/CHANGELOG.md";
+            require("fs").writeFileSync("amo-metadata.json", JSON.stringify({version: {release_notes: {"en-US": notes}}}));
+          '
+          npx -y web-ext@8 sign --channel listed \
+            --source-dir build/team-firefox \
+            --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET" \
+            --amo-metadata amo-metadata.json \
+            --approval-timeout 0 \
+            --artifacts-dir build/amo
+
+      - name: Firefox Add-ons - skipped
+        if: env.AMO_JWT_SECRET == ''
+        run: echo "::notice::Firefox Add-ons keys are not set up, so Firefox was skipped. See RELEASING.md."
