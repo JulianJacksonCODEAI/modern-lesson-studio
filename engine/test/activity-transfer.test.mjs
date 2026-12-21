@@ -54,8 +54,9 @@ test('full missing activities and existing-section callout rehearse, restore, sa
     job = await prepareTransfer(h.state.pkg, h.io);
   assert.equal(canonical(h.state.editor), before);
   assert.equal(job.review.activityAdditions.length, 2);
-  assert.equal(job.review.calloutAdditions.length, 1);
-  assert.equal(job.review.sectionAdditions.length, 9);
+  // The first section also holds the callouts of the untitled slides merged into it.
+  assert.equal(job.review.calloutAdditions.length, 2);
+  assert.equal(job.review.sectionAdditions.length, 4);
   await assert.rejects(executeTransfer(job, h.io), /approval/);
   const receipt = await executeTransfer(await approveTransfer(job), h.io);
   assert.equal(
@@ -70,7 +71,7 @@ test('full missing activities and existing-section callout rehearse, restore, sa
   assert.equal(cleanup.expectedSaved.activities.length, 3);
   assert.equal(
     cleanup.expectedSaved.activities[0].activitySections[0].tips.length,
-    1
+    2
   );
 });
 test('activity and callout review is stable across fresh generated editor keys', async () => {

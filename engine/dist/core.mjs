@@ -42,6 +42,7 @@ const TAG_LINE =
     /^\s*(?:🎯|💬|💡|☑|📄|🔁|💻|🎙|🎤|(?:\*\*)?(?:Goal of this activity|Discussion Goal|Do This|Discuss|Distribute|Circulate|Transition)(?:\*\*)?\s*:)/iu,
   SAY_LINE =
     /^\s*(?:(?:🎙|🎤)️?\s*(?:(?:\*\*)?Say\b(?:\*\*)?\s*:?(?:\*\*)?)?|(?:\*\*)?Say(?:\*\*)?\s*:(?:\*\*)?)\s*/iu;
+const LEVEL_MENTION = /Lesson\s+\d+,?\s+Levels?\s+\d/i;
 export function splitSay(text) {
   const parts = [];
   let current = null;
@@ -188,7 +189,7 @@ export function generate(source) {
     const progression = structuredClone(
       source.levelAssociations?.[slide.id] || null
     );
-    if (/Lesson\s+\d+,?\s+Levels?\s+\d/i.test(notes) && !progression) {
+    if (LEVEL_MENTION.test(notes) && !progression) {
       warnings.push(
         `Slide ${slide.number}: transition text needs confirmed level associations.`
       );
@@ -223,6 +224,32 @@ export function generate(source) {
     last.changes.push(...calloutChanges);
     // Level-link requests read the notes of the section that holds the links: the whole slide's notes.
     last.sourceNotes = slide.notes;
+    // A slide with no heading and no Say joins the section before it in the same activity, so a one-line
+    // "Do This" slide doesn't become an untitled section of its own (Julian's reports, 2026-12-14/15).
+    // Level Builder shows callouts at the end of their section, so the callouts are combined. Remarks
+    // sections and sections with level links (or notes that name levels) stay separate.
+    const previous = sections.at(-1),
+      namesLevels = text => LEVEL_MENTION.test(String(text || ''));
+    if (
+      made.length === 1 &&
+      !heading &&
+      !last.remarks &&
+      previous &&
+      previous.activityId === current.id &&
+      !previous.remarks &&
+      !previous.progression &&
+      !last.progression &&
+      !namesLevels(previous.sourceNotes) &&
+      !namesLevels(slide.notes)
+    ) {
+      previous.body = [previous.body, last.body].filter(Boolean).join('\n\n');
+      previous.callouts.push(...last.callouts);
+      previous.changes.push(...last.changes);
+      previous.sourceNotes = [previous.sourceNotes, slide.notes]
+        .filter(Boolean)
+        .join('\n\n');
+      continue;
+    }
     sections.push(...made);
   }
   for (const a of activities) {

@@ -82,6 +82,25 @@ export function sharedIntent(kind, value) {
   }
   return content;
 }
+// Level Builder's /resources/search and /vocabularies/search run a MySQL full-text search that requires
+// every word ("+WORD") and appends * to the last one. A required stopword ("the", "for") or a word under
+// three characters that isn't last matches nothing, and a short last word ("Part 2") does the same, so a
+// record that exists is never found (Julian's report, 2026-12-17). Search with the indexable words only;
+// matching stays exact on the client (sharedMatches).
+const FULLTEXT_STOPWORDS = new Set(
+  'a about an are as at be by com de en for from how i in is it la of on or that the this to was what when where who will with und www'.split(
+    ' '
+  )
+);
+export function sharedSearchQuery(kind, intent) {
+  const label = String(
+    (kind === 'resources' ? intent?.name : intent?.word) || ''
+  );
+  const words = label
+    .split(/[^A-Za-z0-9_]+/)
+    .filter(w => w.length >= 3 && !FULLTEXT_STOPWORDS.has(w.toLowerCase()));
+  return words.length ? words.join(' ') : label;
+}
 export function validateSharedRecord(kind, record) {
   const keys =
     kind === 'resources'
@@ -323,6 +342,7 @@ export async function executeSharedReview(
         attempt = {
           ...attempt,
           dispatch: response.outcome,
+          ...(response.httpStatus ? {httpStatus: response.httpStatus} : {}),
           ...(response.record
             ? {returnedId: validateSharedRecord(item.kind, response.record).id}
             : {}),
@@ -376,6 +396,17 @@ export async function executeSharedReview(
     io.onProgress?.(checked);
     if (!matches.length) {
       result.status = 'creation-not-confirmed';
+      const label =
+        item.kind === 'resources' ? item.intent.name : item.intent.word;
+      result.detail = `“${label}”: ${
+        !attempt?.attempted
+          ? 'no add was sent'
+          : attempt.dispatch === 'rejected'
+            ? `Level Builder refused it (HTTP ${attempt.httpStatus ?? '?'})`
+            : attempt.error
+              ? `the add failed (${attempt.error})`
+              : 'Level Builder accepted it, but a search did not find it'
+      }.`;
       return result;
     }
   }

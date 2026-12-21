@@ -68,7 +68,7 @@ test('assembled preview includes edits, resources, every section, callouts and l
   assert.ok(!html.includes('data-edit-target='));
   assert.ok(!html.includes('data-insert-kind='));
   assert.ok(!html.includes('data-add-section='));
-  assert.equal((html.match(/data-preview-id=/g) || []).length, 16);
+  assert.equal((html.match(/data-preview-id=/g) || []).length, 11);
   for (const r of p.resources) {
     assert.ok(html.includes(r.type));
     assert.ok(html.includes(r.audience));

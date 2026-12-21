@@ -27,7 +27,7 @@ test('both delivery versions use the same full generated lesson', () => {
   const result = comparePackage(pkg, snapshot);
   assert.deepEqual(result.reviewPackage.lesson, lesson);
   assert.equal(result.counts.proposedActivities, 3);
-  assert.equal(result.counts.proposedSections, 10);
+  assert.equal(result.counts.proposedSections, 5);
   assert.equal(
     result.changes.find(x => x.field === 'overview').current,
     'Keep this saved text'

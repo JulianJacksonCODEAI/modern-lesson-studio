@@ -30,6 +30,7 @@ import {
   prepareSharedReview,
   executeSharedReview,
   bindSharedRecords,
+  sharedSearchQuery,
 } from './dist/shared-records.mjs';
 import {SANDBOX} from './dist/core.mjs';
 import * as fill from './fill-and-stop.mjs';
@@ -249,7 +250,7 @@ export function createSession({
             bound({
               action: 'search',
               kind,
-              query: kind === 'resources' ? intent.name : intent.word,
+              query: sharedSearchQuery(kind, intent),
               courseVersionId: context.courseVersionId,
             })
           ),
@@ -474,7 +475,9 @@ export function createSession({
         persist();
         if (receipt.status !== 'shared-records-verified') {
           throw Error(
-            'Adding a resource to Level Builder was not confirmed, so the lesson was not prepared. It will not be sent again. Report this problem.'
+            'Adding a resource to Level Builder was not confirmed, so the lesson was not prepared. It will not be sent again. ' +
+              (receipt.detail ? receipt.detail + ' ' : '') +
+              'Check the lesson’s resources in Level Builder, then report this problem.'
           );
         }
         const bound = await bindSharedRecords(reduced, receipt);

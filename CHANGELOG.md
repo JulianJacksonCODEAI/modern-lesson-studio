@@ -6,6 +6,12 @@ Release steps: bump `manifest.json`, update the privacy page (`docs/privacy/inde
 
 ## [Unreleased]
 
+## [1.14.4] - 2026-12-21
+
+### Fixed
+- A slide with no heading and no Say, such as "☑️ Do This: Introduce the Question of the Day.", no longer becomes an "Untitled section" of its own. It joins the section before it in the same activity, and its callouts go at the end of that section, where Level Builder shows callouts anyway. Remarks (Say) sections and sections with level links stay separate. From two reports on "AI's Role in Society".
+- Adding a new resource or vocabulary word could end with "Adding a resource to Level Builder was not confirmed". Level Builder's search requires every word of the name, and words it can't search ("the", "what", words under three letters, a short last word like "Part 2") match nothing, so a resource that was just created was never found. Searches now use only the words Level Builder can match; matching is still exact. The message now names the item and says whether Level Builder refused it or accepted it but couldn't find it. From a report on "Tracking What Changes".
+
 ## [1.14.3] - 2026-12-09
 
 ### Fixed

@@ -68,7 +68,7 @@ test('approved package is used directly and edited content is never regenerated'
   assert.equal(plan.expectedLesson.activities.length, 3);
   assert.equal(
     plan.expectedLesson.activities.flatMap(a => a.sections).length,
-    10
+    5
   );
   assert.equal(plan.saveAllowed, false);
   assert.equal(plan.remoteWrites, false);

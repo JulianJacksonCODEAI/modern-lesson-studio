@@ -308,3 +308,20 @@ test('newly created shared metadata must match every reviewed default', async ()
   );
   assert.equal(h.sends, 1);
 });
+
+test('searches use only the words Level Builder full-text search can match', async () => {
+  const {sharedSearchQuery} = await import('../dist/shared-records.mjs');
+  const r = name => sharedSearchQuery('resources', {name});
+  assert.equal(r('Tracking What Changes - Slides'), 'Tracking Changes Slides');
+  assert.equal(
+    r('The Lesson 7 Activity Guide Part 2'),
+    'Lesson Activity Guide Part'
+  );
+  assert.equal(r("AI's Role in Society"), 'Role Society');
+  assert.equal(
+    sharedSearchQuery('vocabularies', {word: 'variable'}),
+    'variable'
+  );
+  // Nothing indexable: keep the name as it was.
+  assert.equal(r('AI 2 Go'), 'AI 2 Go');
+});

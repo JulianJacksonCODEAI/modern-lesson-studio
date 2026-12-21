@@ -116,7 +116,12 @@ test('orphan drafts block approval and failed resolution leaves the original sta
 test('source reordering is applied without dropping locally added records', () => {
   const s = state(),
     next = source();
-  next.slides.splice(1, 0, {id: 'n', number: 5, notes: 'New instruction'});
+  next.slides.splice(1, 0, {
+    id: 'n',
+    number: 5,
+    // A Say stays its own section, and the untitled slide after it stays separate too.
+    notes: '🎙️ Say: New instruction',
+  });
   const r = mergeSources(s, next);
   assert.equal(r.conflicts, 0);
   assert.deepEqual(
