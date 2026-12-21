@@ -1,6 +1,6 @@
 # Chrome Web Store listing: Lesson Studio
 
-> Last updated: 2026-11-23, for version 1.6.0. New versions go out automatically when a version tag is pushed (`RELEASING.md`). To upload by hand, use `build/lesson-studio-chrome-store-<version>.zip` only: the team build with `manifest.json` at the root. The store refuses a zip with files outside the extension's folder. `build/full` and the full zip must never be uploaded.
+> Last updated: 2026-12-21, for version 1.14.4. New versions go out automatically when a version tag is pushed (`RELEASING.md`), once the store secrets are in the repo. Until then the release run skips the upload (as it did for v1.14.2 to v1.14.4), so upload by hand. To upload by hand, use `build/lesson-studio-chrome-store-<version>.zip` only: the team build with `manifest.json` at the root. The store refuses a zip with files outside the extension's folder. `build/full` and the full zip must never be uploaded.
 
 ## Store listing
 
@@ -120,14 +120,29 @@ https://github.com/JulianJacksonCODEAI/modern-lesson-studio/issues
 | 1.5.0 | 2026-11-23 | AI runs only on the user's computer (Gemini removed); security audit fixes. | Not submitted |
 | 1.6.0 | 2026-11-23 | Lesson data kept only for the browser session; reports filled on the form's page; accessibility and security audit fixes; save check accepts Level Builder's equivalent values. | Ready to submit after screenshots |
 | 1.14.0 | 2026-12-07 | View menu (Lesson, Slides, Split view, Two windows); fill the editor and let the author save; Say sections with Remarks ticked; front matter kept without a Notion page. First upload, as `lesson-studio-chrome-store-1.14.0.zip`. | Submitted 2026-12-07; listing live (unlisted) 2026-12-08 |
+| 1.14.4 | 2026-12-21 | Fixes from 1.14.1 to 1.14.4 (see "What's new" below). No new permissions. | Tagged 2026-12-21; release run skipped the upload (no secrets), upload by hand |
+
+## What's new (1.14.4)
+Paste into the "What's new" field when submitting the new package.
+
+```text
+Fixes:
+- Slides with no title line and no "Say" (for example a single "Do This" line) join the section before them instead of each becoming an untitled section. Their callouts go at the end of that section. Remarks sections and sections that link levels stay separate.
+- Adding a new resource or vocabulary word no longer ends with "Adding a resource was not confirmed" when its name has common words like "what" or "the" or short words like "Part 2". If an add can't be confirmed, the message now names the item and says what happened.
+- Objectives now add correctly on lessons that already have levels.
+- Cleanup no longer fails on sections saved without Remarks.
+- Notion vocabulary written as "word - definition" (dash, en dash, em dash or colon) is split into word and definition. Toggles after the list are no longer read as words. Definitions that repeat the word are shortened to Level Builder style, and each change is listed for review.
+```
 
 ## Review notes
 
 ### Notes for the reviewer
-Updated for 1.14.0. Paste into the dashboard's test instructions.
+Updated for 1.14.4. Paste into the dashboard's test instructions.
 
 ```text
 Lesson Studio is an internal tool for Code.org curriculum staff. It copies a lesson's Google Slides speaker notes and Notion page into a Code.org Level Builder lesson the user owns, then checks the save.
+
+Changed since 1.14.0: bug fixes only. No new permissions, hosts or data use.
 
 Testing: saving needs a Code.org Level Builder account with edit access to a lesson (staff only). Without one, Import and Check work with any Google Slides deck that has speaker notes: click the toolbar icon to open the side panel, paste the deck's link (or open the deck in another tab) and click Import, then open the Check tab. The View menu needs an open Level Builder lesson, so without one its layouts are greyed out with a note saying so.
 
@@ -135,7 +150,7 @@ Permissions: tabs finds the open deck, Notion page and Level Builder lesson by a
 
 No remote code: everything ships in the package, with no eval and no scripts loaded from the network.
 
-Source: https://github.com/JulianJacksonCODEAI/modern-lesson-studio (tag v1.14.0). Privacy policy: https://julianjacksoncodeai.github.io/modern-lesson-studio/privacy/
+Source: https://github.com/JulianJacksonCODEAI/modern-lesson-studio (tag v1.14.4). Privacy policy: https://julianjacksoncodeai.github.io/modern-lesson-studio/privacy/
 ```
 
 ### Known limits

@@ -1,7 +1,7 @@
 # Firefox Add-ons listing: Lesson Studio
 
-> Last updated: 2026-11-29, for version 1.9.1. Live listing: https://addons.mozilla.org/en-US/firefox/addon/lesson-studio/
-> New versions go out automatically when a version tag is pushed (`RELEASING.md`). To upload by hand, use `build/lesson-studio-team-firefox-<version>.zip` only. Never upload `full-firefox`.
+> Last updated: 2026-12-21, for version 1.14.4. Live listing: https://addons.mozilla.org/en-US/firefox/addon/lesson-studio/
+> New versions go out automatically when a version tag is pushed (`RELEASING.md`), once the store secrets are in the repo. Until then the release run skips the upload (as it did for v1.14.2 to v1.14.4), so upload by hand. To upload by hand, use `build/lesson-studio-team-firefox-<version>.zip` only. Never upload `full-firefox`.
 > Listing text and release notes never name a course, unit or lesson. The screenshots use a made-up sample lesson.
 
 ## Where each piece goes
@@ -90,26 +90,28 @@ Paste the text of `docs/privacy/index.md` from "Lesson Studio is a browser exten
 
 The launch video is in Drive: "Lesson Studio Plugin Launch 2026-11-26 00.12.mp4" (shared with anyone who has the link). Before putting its link in the description, watch it for anything that shouldn't be public: course, unit or lesson names, students' or colleagues' names, internal links. If any appear, re-record it with sample content first. For a public listing, an unlisted YouTube upload plays more reliably than a Drive link. Replace VIDEO-LINK in the description with the link, or delete that line.
 
-## Release notes (1.14.1, paste with the upload)
+## Release notes (1.14.4, paste with the upload)
 
 ```text
-New since 1.9.1:
-- View menu at the top of the sidebar: show the lesson, the slides, or both in two windows, to compare the slides with the lesson.
-- Put the changes in the editor: Lesson Studio fills the open Level Builder editor with the reviewed changes and stops. Check the editor, click Level Builder's own Save, then use Check my save to confirm it. Put the editor back undoes the fill. Lesson Studio can still save for you.
-- Each "Say" in the speaker notes becomes its own section with Remarks ticked, with or without the microphone icon.
-- Importing without a Notion page no longer erases the lesson's overviews, purpose and preparation. The review says Replace or Add for each field it would change.
-- A resource or vocabulary name shared by many records (such as "Activity Guide") is skipped and listed to add by hand, instead of stopping the check.
-- Each change in the review names the slide it came from. The title slide no longer needs speaker notes.
+Fixes since 1.14.1:
+- Slides with no title line and no "Say" (for example a single "Do This" line) join the section before them instead of each becoming an untitled section. Their callouts go at the end of that section. Remarks sections and sections that link levels stay separate.
+- Adding a new resource or vocabulary word no longer ends with "Adding a resource was not confirmed" when its name has common words like "what" or "the" or short words like "Part 2". If an add can't be confirmed, the message now names the item and says what happened.
+- Objectives now add correctly on lessons that already have levels.
+- Cleanup no longer fails on sections saved without Remarks.
+- Notion vocabulary written as "word - definition" (dash, en dash, em dash or colon) is split into word and definition. Toggles after the list are no longer read as words. Definitions that repeat the word are shortened to Level Builder style, and each change is listed for review.
 ```
+
+## Source code question (asked with each upload)
+"Do you use code generators or minifiers, tools that combine files (such as webpack), template engines, or any other tool that generates code for the extension?" Answer **No**. The JavaScript, HTML and CSS ship as written; `scripts/build.mjs` only copies them and writes two JSON data files (`manifest.json` from the Chrome manifest, and `build-info.json`). If AMO asks for source anyway, link the repo at the version's tag.
 
 ## Notes to Reviewer (paste with each new version; keep it under 3,000 characters)
 
 ```text
 Lesson Studio is a tool for the Code.org curriculum team. It reads a lesson's Google Slides speaker notes and Notion page and saves them into a Code.org Level Builder lesson the user owns.
 
-Changed since 1.9.1: no new permissions. The View menu moves the deck and lesson tabs between windows and resizes windows (tabs.move, windows.create, windows.update). "Put the changes in the editor" uses the same Level Builder scripting as before but fills the form without saving. The manifest sets gecko_android.strict_min_version to 142.0 so data_collection_permissions validates; the add-on is not offered for Android, which has no sidebar.
+Changed since 1.14.1: bug fixes only. No new permissions, hosts or data collection. Level Builder searches for resources and vocabulary now send only the words its search can match; the requests and endpoints are unchanged.
 
-Source: https://github.com/JulianJacksonCODEAI/modern-lesson-studio (tag v1.14.1). Plain JavaScript modules copied as written: no bundler, transpiler or minifier. scripts/build.mjs copies the imported files and writes the Firefox manifest (scripts/firefox-manifest.mjs). Long lines come from long regular expressions and strings. To rebuild: npm install, then node scripts/build.mjs. Output: build/team-firefox.
+Source: https://github.com/JulianJacksonCODEAI/modern-lesson-studio (tag v1.14.4). Plain JavaScript modules copied as written: no bundler, transpiler or minifier. scripts/build.mjs copies the imported files and writes the Firefox manifest (scripts/firefox-manifest.mjs). Long lines come from long regular expressions and strings. To rebuild: npm install, then node scripts/build.mjs. Output: build/team-firefox.
 
 No remote code: no eval or new Function, no scripts loaded from the network. fetch() only reads packaged files (shared/report-form.json, build-info.json).
 
