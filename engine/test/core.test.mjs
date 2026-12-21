@@ -28,7 +28,7 @@ test('B1/B2 complete front matter with corrected resource audience and URL', () 
     'Verified Teacher'
   );
 });
-test('A3/B3 14 slides become 3 activities and 10 sections without lost notes', () => {
+test('A3/B3 14 slides become 3 activities and 5 sections without lost notes', () => {
   const p = generate(fixture);
   assert.deepEqual(
     p.activities.map(a => [a.title, a.duration]),
@@ -38,10 +38,11 @@ test('A3/B3 14 slides become 3 activities and 10 sections without lost notes', (
       ['Wrap Up', 5],
     ]
   );
-  assert.equal(p.sections.length, 10);
+  // Untitled Do This slides (4, 5, 8, 9, 14) join the section before them.
+  assert.equal(p.sections.length, 5);
   assert.deepEqual(
     p.sections.map(s => s.slide),
-    [3, 4, 5, 7, 8, 9, 10, 11, 13, 14]
+    [3, 7, 10, 11, 13]
   );
   assert.equal(p.duration, 45);
   assert.deepEqual(
@@ -239,4 +240,65 @@ test('a plain "Say:" line (no microphone icon) also starts a Remarks section', (
   assert.deepEqual(splitSay('Say hello to your partner.'), [
     {say: false, text: 'Say hello to your partner.'},
   ]);
+});
+
+test('an untitled slide with no Say joins the section before it (callout-only slides too)', () => {
+  const check = '\u2611\uFE0F';
+  const p = generate({
+    title: 'Merging',
+    slides: [
+      {id: 'w', number: 1, notes: 'Warm Up (5 minutes)'},
+      {
+        id: 'a',
+        number: 2,
+        notes: `${check} Do This: Introduce the scenario.\n\nTeaching Tip\nKeep it brisk.`,
+      },
+      {
+        id: 'b',
+        number: 3,
+        notes: `${check} Do This: Introduce the Question of the Day.`,
+      },
+      {
+        id: 'c',
+        number: 4,
+        notes: 'Assessment Opportunity\nListen for specifics.',
+      },
+      {id: 'd', number: 5, notes: 'Say: Welcome back.'},
+      {
+        id: 'e',
+        number: 6,
+        notes: `${check} Do This: After a Say, stays separate.`,
+      },
+      {
+        id: 'f',
+        number: 7,
+        notes: 'Explore (10 minutes)\nDirect students to Lesson 9, Level 1.',
+      },
+      {
+        id: 'g',
+        number: 8,
+        notes: `${check} Do This: Next to level links, stays separate.`,
+      },
+      {id: 'x', number: 9, notes: 'Wrap Up (5 minutes)'},
+      {
+        id: 'h',
+        number: 10,
+        notes: `${check} Do This: New activity, new section.`,
+      },
+    ],
+  });
+  assert.deepEqual(
+    p.sections.map(s => s.id),
+    ['a', 'd', 'e', 'f', 'g', 'h']
+  );
+  const a = p.sections[0];
+  assert.match(a.body, /scenario[\s\S]*Question of the Day/);
+  assert.deepEqual(
+    a.callouts.map(c => c.type),
+    ['Teaching Tip', 'Assessment Opportunity']
+  );
+  assert.match(
+    a.sourceNotes,
+    /Introduce the scenario[\s\S]*Question of the Day/
+  );
 });

@@ -2,6 +2,7 @@ import {
   prepareSharedReview,
   executeSharedReview,
   bindSharedRecords,
+  sharedSearchQuery,
 } from './shared-records.mjs';
 import {saveDiagnostics} from './save-diagnostics.mjs';
 import {reviewedLevelGroups} from './reviewed-structure.mjs';
@@ -624,7 +625,7 @@ async function sharedIO() {
       io.sharedBridge({
         action: 'search',
         kind,
-        query: kind === 'resources' ? intent.name : intent.word,
+        query: sharedSearchQuery(kind, intent),
         courseVersionId: context.courseVersionId,
       }),
     create: (review, item, approval) =>
